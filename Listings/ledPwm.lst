@@ -1,0 +1,172 @@
+C51 COMPILER V9.60.7.0   LEDPWM                                                            03/28/2026 14:04:20 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE LEDPWM
+OBJECT MODULE PLACED IN .\Objects\ledPwm.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE ledPwm.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\le
+                    -dPwm.lst) TABS(2) OBJECT(.\Objects\ledPwm.obj)
+
+line level    source
+
+   1          #include "ledPwm.h"
+   2          
+   3          /* --------------------------------------------------------------------------
+   4           * 软件 PWM 原理（每路相同）：
+   5           * - pwm_phase_run 从 0 递增到 PWM_RES-1，再回 0，形成“一个 PWM 周期”
+   6           * - 当前亮度 current[i] 为 0~100：当相位 < current[i] 时输出高，否则低
+   7           * - 占空比 ≈ current/100，用于平均亮度；8 路彼此独立
+   8           * -------------------------------------------------------------------------- */
+   9          
+  10          #define PWM_RES             100U
+  11          
+  12          /* 每 10 次 PWM 中断(100us) = 1ms，用于 SysTick 与渐变 */
+  13          #define TICKS_PER_MS        10U
+  14          
+  15          static uint8_t  pwm_phase_run;
+  16          static uint8_t  tick_div;
+  17          
+  18          static uint8_t  current_brightness[LED_PWM_CHANNELS];
+  19          static uint8_t  target_brightness[LED_PWM_CHANNELS];
+  20          static uint16_t fade_rem_ms[LED_PWM_CHANNELS];
+  21          
+  22          extern volatile uint32_t g_SysTick;
+  23          
+  24          /* 根据相位与亮度更新 8 个 GPIO（在中断里调用，求快） */
+  25          static void LedPwm_ApplyOutputs(uint8_t phase)
+  26          {
+  27   1          uint8_t i;
+  28   1          for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  29   2              uint8_t on = (phase < current_brightness[i]) ? 1U : 0U;
+  30   2              switch (i) {
+  31   3              case 0: PIN_PWM1 = on; break;
+  32   3              case 1: PIN_PWM2 = on; break;
+  33   3              case 2: PIN_PWM3 = on; break;
+  34   3              case 3: PIN_PWM4 = on; break;
+  35   3              case 4: PIN_PWM5 = on; break;
+  36   3              case 5: PIN_PWM6 = on; break;
+  37   3              case 6: PIN_PWM7 = on; break;
+  38   3              case 7: PIN_PWM8 = on; break;
+  39   3              default: break;
+  40   3              }
+  41   2          }
+  42   1      }
+  43          
+  44          /* 每 1ms 调用一次：把 current 向 target 推进，实现渐变 */
+  45          static void LedPwm_FadeStep1ms(void)
+  46          {
+  47   1          uint8_t i;
+  48   1          for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  49   2              uint16_t rem;
+  50   2              int16_t  diff;
+  51   2              int16_t  step;
+  52   2              int16_t  next;
+  53   2      
+  54   2              rem = fade_rem_ms[i];
+C51 COMPILER V9.60.7.0   LEDPWM                                                            03/28/2026 14:04:20 PAGE 2   
+
+  55   2              if (rem == 0U) {
+  56   3                  continue;
+  57   3              }
+  58   2      
+  59   2              if (rem == 1U) {
+  60   3                  current_brightness[i] = target_brightness[i];
+  61   3                  fade_rem_ms[i] = 0U;
+  62   3                  continue;
+  63   3              }
+  64   2      
+  65   2              diff = (int16_t)target_brightness[i] - (int16_t)current_brightness[i];
+  66   2              step = (int16_t)(diff / (int16_t)rem);
+  67   2              if (step == 0) {
+  68   3                  step = (diff > 0) ? 1 : -1;
+  69   3              }
+  70   2              next = (int16_t)current_brightness[i] + step;
+  71   2              if (next < 0) {
+  72   3                  next = 0;
+  73   3              }
+  74   2              if (next > 100) {
+  75   3                  next = 100;
+  76   3              }
+  77   2              current_brightness[i] = (uint8_t)next;
+  78   2              fade_rem_ms[i] = (uint16_t)(rem - 1U);
+  79   2          }
+  80   1      }
+  81          
+  82          void LedPwm_Init(void)
+  83          {
+  84   1          uint8_t i;
+  85   1      
+  86   1          pwm_phase_run = 0;
+  87   1          tick_div = 0;
+  88   1      
+  89   1          for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  90   2              current_brightness[i] = 0U;
+  91   2              target_brightness[i] = 0U;
+  92   2              fade_rem_ms[i] = 0U;
+  93   2          }
+  94   1      
+  95   1          LedPwm_ApplyOutputs(0);
+  96   1      }
+  97          
+  98          void LedPwm_Timer0Isr(void)
+  99          {
+ 100   1          /* 16 位定时器模式 1：中断里必须重装 TH0/TL0，否则周期不对 */
+ 101   1          {
+ 102   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
+ 103   2              TL0 = (uint8_t)(reload & 0xFFU);
+ 104   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
+ 105   2          }
+ 106   1      
+ 107   1          pwm_phase_run++;
+ 108   1          if (pwm_phase_run >= PWM_RES) {
+ 109   2              pwm_phase_run = 0;
+ 110   2          }
+ 111   1      
+ 112   1          LedPwm_ApplyOutputs(pwm_phase_run);
+ 113   1      
+ 114   1          tick_div++;
+ 115   1          if (tick_div >= TICKS_PER_MS) {
+ 116   2              tick_div = 0;
+C51 COMPILER V9.60.7.0   LEDPWM                                                            03/28/2026 14:04:20 PAGE 3   
+
+ 117   2              g_SysTick++;
+ 118   2              LedPwm_FadeStep1ms();
+ 119   2          }
+ 120   1      }
+ 121          
+ 122          void SetLed(uint8_t index, uint8_t brightness, uint16_t fade_ms)
+ 123          {
+ 124   1          uint8_t b;
+ 125   1      
+ 126   1          if (index >= LED_PWM_CHANNELS) {
+ 127   2              return;
+ 128   2          }
+ 129   1      
+ 130   1          b = brightness;
+ 131   1          if (b > 100U) {
+ 132   2              b = 100U;
+ 133   2          }
+ 134   1      
+ 135   1          EA = 0;
+ 136   1          target_brightness[index] = b;
+ 137   1          if (fade_ms == 0U) {
+ 138   2              current_brightness[index] = b;
+ 139   2              fade_rem_ms[index] = 0U;
+ 140   2          } else {
+ 141   2              fade_rem_ms[index] = fade_ms;
+ 142   2          }
+ 143   1          EA = 1;
+ 144   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    496    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     34      11
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

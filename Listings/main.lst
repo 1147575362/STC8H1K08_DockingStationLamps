@@ -1,0 +1,94 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 14:04:20 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE main.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings\main
+                    -.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include "config.h"
+   2          #include "ledPwm.h"
+   3          
+   4          // ==========================================
+   5          // 外部接口引用
+   6          // ==========================================
+   7          
+   8          // #define KEY_COOLDOWN_CNT   (500U)    /* 熄灭后500ms内忽略按键,防止误触启动流水 */
+   9          // static uint16_t keyCooldown = 0U;   /* 熄灭后500ms内忽略按键,防止误触启动流水 */
+  10          
+  11          /* 系统绝对时间计数器（由 ledPwm 内 Timer0 每 1ms 递增一次） */
+  12          volatile uint32_t g_SysTick = 0;
+  13          
+  14          void Timer0_Isr(void) interrupt 1 {
+  15   1          LedPwm_Timer0Isr();
+  16   1      }
+  17          
+  18          // ---------------------------------------------------------
+  19          // 简易软件延时 (用于上电初期，此时定时器未启动)
+  20          // ---------------------------------------------------------
+  21          // void Delay_Soft_Ms(uint16_t ms) {
+  22          //     uint16_t i, j;
+  23          //     for(i=0; i<ms; i++) {
+  24          //         // 24MHz主频下，循环大概调整到1ms
+  25          //         for(j=0; j<2000; j++) { _nop_(); _nop_(); _nop_(); _nop_(); }
+  26          //     }
+  27          // }
+  28          
+  29          void GPIO_Init(void) {
+  30   1          /* PWM 引脚：推挽输出，默认低电平 */
+  31   1          P1M0 |= 0x3Fu;   /* P1.0~P1.5 */
+  32   1          P1M1 &= ~0x3Fu;
+  33   1          P1 &= ~0x3Fu;
+  34   1      
+  35   1          P3M0 |= 0x18u;   /* P3.3、P3.4：PWM6、PWM7 */
+  36   1          P3M1 &= ~0x18u;
+  37   1          P3 &= ~0x18u;
+  38   1      
+  39   1          /* DOOR_SIG_MCU、TOUCH_IO、PIN_POWER_CHECK_AD：高阻输入 P3.5~P3.7 */
+  40   1          P3M0 &= ~0xE0u;
+  41   1          P3M1 |= 0xE0u;
+  42   1          LedPwm_Init();
+  43   1      }
+  44          
+  45          void main() {
+  46   1          
+  47   1          // 1. 硬件配置（扩展 SFR 后再配置端口模式）
+  48   1          P_SW2 |= 0x80;
+  49   1          GPIO_Init();
+  50   1      
+  51   1          
+  52   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 100us（供软件 PWM，见 ledPwm.h）
+             - */
+  53   1          {
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 14:04:20 PAGE 2   
+
+  54   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
+  55   2              AUXR |= 0x80;                    /* T0 为 1T */
+  56   2              TMOD = (TMOD & 0xF0) | 0x01;     /* T0 模式 1：16 位，需在中断里重装初值 */
+  57   2              TL0 = (uint8_t)(reload & 0xFFU);
+  58   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
+  59   2          }
+  60   1          TR0 = 1;
+  61   1          ET0 = 1;
+  62   1          EA = 1;
+  63   1          
+  64   1          while(1) {
+  65   2              
+  66   2          }
+  67   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    125    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      4       2
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

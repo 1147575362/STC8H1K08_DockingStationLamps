@@ -1,0 +1,184 @@
+C51 COMPILER V9.60.7.0   LED                                                               03/28/2026 12:11:02 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE LED
+OBJECT MODULE PLACED IN .\Objects\led.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE led.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings
+                    -\led.lst) TABS(2) OBJECT(.\Objects\led.obj)
+
+line level    source
+
+   1          #include "led.h"
+   2          
+   3          extern volatile uint32_t g_SysTick;
+   4          
+   5          /* PWM 周期计数（ARR+1），Fpwm = SYSCLK / (PSC+1) / (ARR+1) */
+   6          #define LED_PWM_ARR      999u
+   7          #define LED_PWM_PERIOD   (LED_PWM_ARR + 1u)
+   8          
+   9          static uint16_t s_curr[8];
+  10          static uint16_t s_tgt[8];
+  11          static uint16_t s_fade_start_val[8];
+  12          static uint32_t s_fade_t0[8];
+  13          static uint16_t s_fade_ms[8];
+  14          static uint8_t  s_fade_active[8];
+  15          
+  16          static void led_pwm_hw_write_ch(uint8_t ch, uint16_t ccr)
+  17          {
+  18   1          P_SW2 |= 0x80;
+  19   1          switch (ch) {
+  20   2          case 0: PWMA_CCR1 = ccr; break;
+  21   2          case 1: PWMA_CCR2 = ccr; break;
+  22   2          case 2: PWMA_CCR3 = ccr; break;
+  23   2          case 3: PWMA_CCR4 = ccr; break;
+  24   2          case 4: PWMB_CCR5 = ccr; break;
+  25   2          case 5: PWMB_CCR6 = ccr; break;
+  26   2          case 6: PWMB_CCR7 = ccr; break;
+  27   2          case 7: PWMB_CCR8 = ccr; break;
+  28   2          default: break;
+  29   2          }
+  30   1      }
+  31          
+  32          /* brightness: 0~65535 -> CCR 0~ARR */
+  33          static uint16_t led_brightness_to_ccr(uint16_t brightness)
+  34          {
+  35   1          uint32_t x = (uint32_t)brightness * LED_PWM_PERIOD / 65535u;
+  36   1          if (x > LED_PWM_PERIOD) {
+  37   2              x = LED_PWM_PERIOD;
+  38   2          }
+  39   1          return (uint16_t)x;
+  40   1      }
+  41          
+  42          static void led_apply_brightness_ch(uint8_t ch, uint16_t brightness_16)
+  43          {
+  44   1          uint16_t ccr = led_brightness_to_ccr(brightness_16);
+  45   1          s_curr[ch] = brightness_16;
+  46   1          led_pwm_hw_write_ch(ch, ccr);
+  47   1      }
+  48          
+  49          void Led_Pwm_Init(void)
+  50          {
+  51   1          uint8_t i;
+  52   1      
+  53   1          P_SW2 |= 0x80;
+  54   1      
+C51 COMPILER V9.60.7.0   LED                                                               03/28/2026 12:11:02 PAGE 2   
+
+  55   1          /* ---------- PWMA：PWM1~4 -> CCR1~4 ---------- */
+  56   1          PWMA_CR1 = 0x00;
+  57   1          PWMA_PSCRH = 0;
+  58   1          PWMA_PSCRL = 0;
+  59   1          PWMA_ARR = LED_PWM_ARR;
+  60   1          PWMA_CCMR1 = 0x68;
+  61   1          PWMA_CCMR2 = 0x68;
+  62   1          PWMA_CCMR3 = 0x68;
+  63   1          PWMA_CCMR4 = 0x68;
+  64   1          PWMA_CCER1 = 0x11;
+  65   1          PWMA_CCER2 = 0x11;
+  66   1          PWMA_CCR1 = 0;
+  67   1          PWMA_CCR2 = 0;
+  68   1          PWMA_CCR3 = 0;
+  69   1          PWMA_CCR4 = 0;
+  70   1          PWMA_ENO = 0xFF;
+  71   1          /* 引脚与数据手册「PWM 端口映射」一致时可保持 0；否则按手册改 PWMA_PS */
+  72   1          PWMA_PS = 0x00;
+  73   1          PWMA_BKR = 0x80;
+  74   1          PWMA_CR1 = 0x01;
+  75   1      
+  76   1          /* ---------- PWMB：PWM5~8 -> CCR5~8 ---------- */
+  77   1          PWMB_CR1 = 0x00;
+  78   1          PWMB_PSCRH = 0;
+  79   1          PWMB_PSCRL = 0;
+  80   1          PWMB_ARR = LED_PWM_ARR;
+  81   1          PWMB_CCMR1 = 0x68;
+  82   1          PWMB_CCMR2 = 0x68;
+  83   1          PWMB_CCMR3 = 0x68;
+  84   1          PWMB_CCMR4 = 0x68;
+  85   1          PWMB_CCER1 = 0x11;
+  86   1          PWMB_CCER2 = 0x11;
+  87   1          PWMB_CCR5 = 0;
+  88   1          PWMB_CCR6 = 0;
+  89   1          PWMB_CCR7 = 0;
+  90   1          PWMB_CCR8 = 0;
+  91   1          PWMB_ENO = 0xFF;
+  92   1          /* PWM6/7 在 P3.3、P3.4 时多需对照手册设置 PWMB_PS */
+  93   1          PWMB_PS = 0x00;
+  94   1          PWMB_BKR = 0x80;
+  95   1          PWMB_CR1 = 0x01;
+  96   1      
+  97   1          for (i = 0; i < 8u; i++) {
+  98   2              s_curr[i] = 0;
+  99   2              s_tgt[i] = 0;
+ 100   2              s_fade_active[i] = 0;
+ 101   2          }
+ 102   1      }
+ 103          
+ 104          void SetLed(uint8_t index, uint16_t brightness, uint16_t fade_ms)
+ 105          {
+ 106   1          uint8_t ch;
+ 107   1      
+ 108   1          if (index >= LED_COUNT) {
+ 109   2              return;
+ 110   2          }
+ 111   1          ch = (uint8_t)(index / LEDS_PER_PWM_CH);
+ 112   1          if (ch >= 8u) {
+ 113   2              return;
+ 114   2          }
+ 115   1      
+ 116   1          s_tgt[ch] = brightness;
+C51 COMPILER V9.60.7.0   LED                                                               03/28/2026 12:11:02 PAGE 3   
+
+ 117   1      
+ 118   1          if (fade_ms == 0u) {
+ 119   2              s_fade_active[ch] = 0;
+ 120   2              led_apply_brightness_ch(ch, brightness);
+ 121   2              return;
+ 122   2          }
+ 123   1      
+ 124   1          s_fade_start_val[ch] = s_curr[ch];
+ 125   1          s_fade_t0[ch] = g_SysTick;
+ 126   1          s_fade_ms[ch] = fade_ms;
+ 127   1          s_fade_active[ch] = 1;
+ 128   1      }
+ 129          
+ 130          void Led_Pwm_Service(void)
+ 131          {
+ 132   1          uint8_t ch;
+ 133   1          uint32_t elapsed;
+ 134   1          int32_t delta;
+ 135   1          int32_t start;
+ 136   1          int32_t tgt;
+ 137   1          uint16_t v;
+ 138   1      
+ 139   1          for (ch = 0; ch < 8u; ch++) {
+ 140   2              if (!s_fade_active[ch]) {
+ 141   3                  continue;
+ 142   3              }
+ 143   2              elapsed = g_SysTick - s_fade_t0[ch];
+ 144   2              if (elapsed >= (uint32_t)s_fade_ms[ch]) {
+ 145   3                  s_fade_active[ch] = 0;
+ 146   3                  led_apply_brightness_ch(ch, s_tgt[ch]);
+ 147   3                  continue;
+ 148   3              }
+ 149   2              start = (int32_t)s_fade_start_val[ch];
+ 150   2              tgt = (int32_t)s_tgt[ch];
+ 151   2              delta = tgt - start;
+ 152   2              v = (uint16_t)(start + (delta * (int32_t)elapsed) / (int32_t)s_fade_ms[ch]);
+ 153   2              s_curr[ch] = v;
+ 154   2              led_pwm_hw_write_ch(ch, led_brightness_to_ccr(v));
+ 155   2          }
+ 156   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =   1008    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =    104      25
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
