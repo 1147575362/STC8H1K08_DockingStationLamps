@@ -397,6 +397,16 @@
               <FilePath>.\ledPwm.c</FilePath>
             </File>
             <File>
+              <FileName>app_light.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\app_light.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_light.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\app_light.h</FilePath>
+            </File>
+            <File>
               <FileName>keyRead.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\keyRead.c</FilePath>

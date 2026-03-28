@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 16:35:11 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 18:12:57 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -10,113 +10,86 @@ line level    source
 
    1          #include "config.h"
    2          #include "ledPwm.h"
-   3          
-   4          // ==========================================
-   5          // 外部接口引用
-   6          // ==========================================
-   7          
-   8          // #define KEY_COOLDOWN_CNT   (500U)    /* 熄灭后500ms内忽略按键,防止误触启动流水 */
-   9          // static uint16_t keyCooldown = 0U;   /* 熄灭后500ms内忽略按键,防止误触启动流水 */
-  10          
-  11          /* 系统绝对时间计数器（由 ledPwm 内 Timer0 每 1ms 递增一次） */
-  12          volatile uint32_t g_SysTick = 0;
-  13          
-  14          void Timer0_Isr(void) interrupt 1 {
-  15   1          LedPwm_Timer0Isr(); //10us进入一次
-  16   1      }
-  17          
-  18          // ---------------------------------------------------------
-  19          // 简易软件延时 (用于上电初期，此时定时器未启动)
-  20          // ---------------------------------------------------------
-  21          // void Delay_Soft_Ms(uint16_t ms) {
-  22          //     uint16_t i, j;
-  23          //     for(i=0; i<ms; i++) {
-  24          //         // 24MHz主频下，循环大概调整到1ms
-  25          //         for(j=0; j<2000; j++) { _nop_(); _nop_(); _nop_(); _nop_(); }
-  26          //     }
-  27          // }
-  28          
-  29          void GPIO_Init(void) {
-  30   1          /* PWM 引脚：推挽输出，默认低电平 */
-  31   1          P1M0 |= 0x3Fu;   /* P1.0~P1.5 */
-  32   1          P1M1 &= ~0x3Fu;
-  33   1          P1 &= ~0x3Fu;
-  34   1      
-  35   1          P3M0 |= 0x18u;   /* P3.3、P3.4：PWM6、PWM7 */
-  36   1          P3M1 &= ~0x18u;
-  37   1          P3 &= ~0x18u;
-  38   1      
-  39   1          /* DOOR_SIG_MCU、TOUCH_IO、PIN_POWER_CHECK_AD：高阻输入 P3.5~P3.7 */
-  40   1          P3M0 &= ~0xE0u;
-  41   1          P3M1 |= 0xE0u;
-  42   1          LedPwm_Init();
-  43   1      }
-  44          
-  45          /* 单次渐变时长（毫秒）：渐亮、渐灭各 1s */
-  46          #define BREATH_FADE_MS  1000U
-  47          
-  48          /*
-  49           * 8 路同时：1s 从暗到亮 -> 1s 从亮到暗，循环。
-  50           * 用 g_SysTick 等待每段渐变结束（与 SetLed 的 fade_ms 一致）。
-  51           */
-  52          static void BreathAllLedsLoop(void)
-  53          {
-  54   1          uint8_t i;
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 16:35:11 PAGE 2   
+   3          #include "app_light.h"
+   4          
+   5          // ==========================================
+   6          // 外部接口引用
+   7          // ==========================================
+   8          
+   9          // #define KEY_COOLDOWN_CNT   (500U)    /* 熄灭后500ms内忽略按键,防止误触启动流水 */
+  10          // static uint16_t keyCooldown = 0U;   /* 熄灭后500ms内忽略按键,防止误触启动流水 */
+  11          
+  12          /* 系统绝对时间计数器（由 ledPwm 内 Timer0 每 1ms 递增一次） */
+  13          volatile uint32_t xdata g_SysTick = 0;
+  14          
+  15          void Timer0_Isr(void) interrupt 1 {
+  16   1          LedPwm_Timer0Isr(); //10us进入一次
+  17   1      }
+  18          
+  19          // ---------------------------------------------------------
+  20          // 简易软件延时 (用于上电初期，此时定时器未启动)
+  21          // ---------------------------------------------------------
+  22          // void Delay_Soft_Ms(uint16_t ms) {
+  23          //     uint16_t i, j;
+  24          //     for(i=0; i<ms; i++) {
+  25          //         // 24MHz主频下，循环大概调整到1ms
+  26          //         for(j=0; j<2000; j++) { _nop_(); _nop_(); _nop_(); _nop_(); }
+  27          //     }
+  28          // }
+  29          
+  30          void GPIO_Init(void) {
+  31   1          /* PWM 引脚：推挽输出，默认低电平 */
+  32   1          P1M0 |= 0x3Fu;   /* P1.0~P1.5 */
+  33   1          P1M1 &= ~0x3Fu;
+  34   1          P1 &= ~0x3Fu;
+  35   1      
+  36   1          P3M0 |= 0x18u;   /* P3.3、P3.4：PWM6、PWM7 */
+  37   1          P3M1 &= ~0x18u;
+  38   1          P3 &= ~0x18u;
+  39   1      
+  40   1          /* DOOR_SIG_MCU、TOUCH_IO、PIN_POWER_CHECK_AD：高阻输入 P3.5~P3.7 */
+  41   1          P3M0 &= ~0xE0u;
+  42   1          P3M1 |= 0xE0u;
+  43   1          LedPwm_Init();
+  44   1      }
+  45          
+  46          
+  47          void main() {
+  48   1          
+  49   1          // 1. 硬件配置（扩展 SFR 后再配置端口模式）
+  50   1          P_SW2 |= 0x80;
+  51   1          GPIO_Init();
+  52   1      
+  53   1          
+  54   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） *
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 18:12:57 PAGE 2   
 
-  55   1      
-  56   1          for (;;) {
-  57   2              {
-  58   3                  uint32_t t0 = g_SysTick;
-  59   3                  for (i = 0; i < LED_PWM_CHANNELS; i++) {
-  60   4                      SetLed(i, LED_PWM_BRIGHTNESS_MAX, BREATH_FADE_MS);
-  61   4                  }
-  62   3                  while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
-  63   4                      ;
-  64   4                  }
-  65   3              }
-  66   2              {
-  67   3                  uint32_t t0 = g_SysTick;
-  68   3                  for (i = 0; i < LED_PWM_CHANNELS; i++) {
-  69   4                      SetLed(i, 0, BREATH_FADE_MS);
-  70   4                  }
-  71   3                  while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
-  72   4                      ;
-  73   4                  }
-  74   3              }
-  75   2          }
-  76   1      }
-  77          
-  78          void main() {
-  79   1          
-  80   1          // 1. 硬件配置（扩展 SFR 后再配置端口模式）
-  81   1          P_SW2 |= 0x80;
-  82   1          GPIO_Init();
-  83   1      
-  84   1          
-  85   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） *
              -/
-  86   1          {
-  87   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
-  88   2              AUXR |= 0x80;                    /* T0 为 1T */
-  89   2              TMOD = (TMOD & 0xF0) | 0x01;     /* T0 模式 1：16 位，需在中断里重装初值 */
-  90   2              TL0 = (uint8_t)(reload & 0xFFU);
-  91   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
-  92   2          }
-  93   1          TR0 = 1;
-  94   1          ET0 = 1;
-  95   1          EA = 1;
-  96   1          
-  97   1          BreathAllLedsLoop();
-  98   1      }
+  55   1          {
+  56   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
+  57   2              AUXR |= 0x80;                    /* T0 为 1T */
+  58   2              TMOD = (TMOD & 0xF0) | 0x01;     /* T0 模式 1：16 位，需在中断里重装初值 */
+  59   2              TL0 = (uint8_t)(reload & 0xFFU);
+  60   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
+  61   2          }
+  62   1          TR0 = 1;
+  63   1          ET0 = 1;
+  64   1          EA = 1;
+  65   1      
+  66   1          App_LightInit();
+  67   1      
+  68   1          for (;;) {
+  69   2              App_LightTask();
+  70   2          }
+  71   1      }
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =    280    ----
+   CODE SIZE        =    131    ----
    CONSTANT SIZE    =   ----    ----
-   XDATA SIZE       =   ----    ----
+   XDATA SIZE       =      4    ----
    PDATA SIZE       =   ----    ----
-   DATA SIZE        =      4       7
+   DATA SIZE        =   ----       2
    IDATA SIZE       =   ----    ----
    BIT SIZE         =   ----    ----
 END OF MODULE INFORMATION.

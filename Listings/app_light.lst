@@ -1,0 +1,144 @@
+C51 COMPILER V9.60.7.0   APP_LIGHT                                                         03/28/2026 18:12:57 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE APP_LIGHT
+OBJECT MODULE PLACED IN .\Objects\app_light.obj
+COMPILER INVOKED BY: C:\Keil_v5\C51\BIN\C51.EXE app_light.c OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listings
+                    -\app_light.lst) TABS(2) OBJECT(.\Objects\app_light.obj)
+
+line level    source
+
+   1          #include "app_light.h"
+   2          #include "ledPwm.h"
+   3          #include "keyRead.h"
+   4          
+   5          extern volatile uint32_t xdata g_SysTick;
+   6          
+   7          #define LIGHT_FX_IDLE     0U
+   8          #define LIGHT_FX_WATER    1U
+   9          #define LIGHT_FX_FADEOUT  2U
+  10          
+  11          #define WATER_STEP_MS     200U
+  12          #define WATER_FADE_MS     200U
+  13          #define FADEOUT_MS        500U
+  14          #define KEY_POLL_MS       20U
+  15          
+  16          static uint8_t  s_light_state;
+  17          static uint8_t  s_fx;
+  18          static uint8_t  s_door_prev;
+  19          static uint32_t s_key_last;
+  20          static uint8_t  s_water_next_idx;
+  21          static uint32_t s_water_next_tick;
+  22          static uint32_t s_fade_end_tick;
+  23          
+  24          static void AllLedOffImmediate(void)
+  25          {
+  26   1          uint8_t i;
+  27   1          for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  28   2              SetLed(i, 0U, 0U);
+  29   2          }
+  30   1      }
+  31          
+  32          static void StartWater(void)
+  33          {
+  34   1          uint32_t t;
+  35   1      
+  36   1          AllLedOffImmediate();
+  37   1          s_light_state = LIGHT_STATE_ON;
+  38   1          s_fx = LIGHT_FX_WATER;
+  39   1          t = g_SysTick;
+  40   1          s_water_next_idx = 1U;
+  41   1          s_water_next_tick = t + WATER_STEP_MS;
+  42   1          SetLed(0U, LED_PWM_BRIGHTNESS_MAX, WATER_FADE_MS);
+  43   1      }
+  44          
+  45          static void StartFadeOut(void)
+  46          {
+  47   1          uint8_t i;
+  48   1      
+  49   1          for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  50   2              SetLed(i, 0U, FADEOUT_MS);
+  51   2          }
+  52   1          s_fx = LIGHT_FX_FADEOUT;
+  53   1          s_fade_end_tick = g_SysTick + FADEOUT_MS;
+  54   1      }
+C51 COMPILER V9.60.7.0   APP_LIGHT                                                         03/28/2026 18:12:57 PAGE 2   
+
+  55          
+  56          void App_LightInit(void)
+  57          {
+  58   1          s_light_state = LIGHT_STATE_OFF;
+  59   1          s_fx = LIGHT_FX_IDLE;
+  60   1          s_door_prev = (PIN_DOOR_SIG_MCU != 0) ? 1U : 0U;
+  61   1          s_key_last = 0U;
+  62   1          AllLedOffImmediate();
+  63   1      }
+  64          
+  65          void App_LightTask(void)
+  66          {
+  67   1          uint32_t now;
+  68   1          uint32_t keyVal;
+  69   1          uint8_t  door_now;
+  70   1      
+  71   1          now = g_SysTick;
+  72   1      
+  73   1          door_now = (PIN_DOOR_SIG_MCU != 0) ? 1U : 0U;
+  74   1          if (door_now != s_door_prev) {
+  75   2              if (door_now == 0U) {
+  76   3                  /* 关门(高)→开门(低)：物理下降沿，执行流水点亮 */
+  77   3                  StartWater();
+  78   3              } else {
+  79   3                  /* 开门(低)→关门(高)：物理上升沿，立即渐灭 */
+  80   3                  StartFadeOut();
+  81   3              }
+  82   2              s_door_prev = door_now;
+  83   2          }
+  84   1      
+  85   1          if (s_fx == LIGHT_FX_WATER) {
+  86   2              while (s_water_next_idx < LED_PWM_CHANNELS && now >= s_water_next_tick) {
+  87   3                  SetLed(s_water_next_idx, LED_PWM_BRIGHTNESS_MAX, WATER_FADE_MS);
+  88   3                  s_water_next_idx++;
+  89   3                  s_water_next_tick += WATER_STEP_MS;
+  90   3                  now = g_SysTick;
+  91   3              }
+  92   2              if (s_water_next_idx >= LED_PWM_CHANNELS && now >= s_water_next_tick) {
+  93   3                  s_fx = LIGHT_FX_IDLE;
+  94   3              }
+  95   2          }
+  96   1      
+  97   1          if (s_fx == LIGHT_FX_FADEOUT && now >= s_fade_end_tick) {
+  98   2              s_fx = LIGHT_FX_IDLE;
+  99   2              s_light_state = LIGHT_STATE_OFF;
+ 100   2          }
+ 101   1      
+ 102   1          if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
+ 103   2              s_key_last = now;
+ 104   2              keyVal = Key_Read(10U);
+ 105   2              if (keyVal != 0U) {
+ 106   3                  /* 0xFFFF 为长按未释放占位，避免每 20ms 重复触发 */
+ 107   3                  if (keyVal != 0xFFFFU) {
+ 108   4                      if (s_light_state == LIGHT_STATE_ON) {
+ 109   5                          StartFadeOut();
+ 110   5                      } else {
+ 111   5                          StartWater();
+ 112   5                      }
+ 113   4                  }
+ 114   3              }
+ 115   2          }
+ 116   1      }
+C51 COMPILER V9.60.7.0   APP_LIGHT                                                         03/28/2026 18:12:57 PAGE 3   
+
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    494    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =     16      15
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

@@ -1,5 +1,6 @@
 #include "config.h"
 #include "ledPwm.h"
+#include "app_light.h"
 
 // ==========================================
 // 外部接口引用
@@ -9,7 +10,7 @@
 // static uint16_t keyCooldown = 0U;   /* 熄灭后500ms内忽略按键,防止误触启动流水 */
 
 /* 系统绝对时间计数器（由 ledPwm 内 Timer0 每 1ms 递增一次） */
-volatile uint32_t g_SysTick = 0;
+volatile uint32_t xdata g_SysTick = 0;
 
 void Timer0_Isr(void) interrupt 1 {
     LedPwm_Timer0Isr(); //10us进入一次
@@ -42,38 +43,6 @@ void GPIO_Init(void) {
     LedPwm_Init();
 }
 
-/* 单次渐变时长（毫秒）：渐亮、渐灭各 1s */
-#define BREATH_FADE_MS  1000U
-
-/*
- * 8 路同时：1s 从暗到亮 -> 1s 从亮到暗，循环。
- * 用 g_SysTick 等待每段渐变结束（与 SetLed 的 fade_ms 一致）。
- */
-static void BreathAllLedsLoop(void)
-{
-    uint8_t i;
-
-    for (;;) {
-        {
-            uint32_t t0 = g_SysTick;
-            for (i = 0; i < LED_PWM_CHANNELS; i++) {
-                SetLed(i, LED_PWM_BRIGHTNESS_MAX, BREATH_FADE_MS);
-            }
-            while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
-                ;
-            }
-        }
-        {
-            uint32_t t0 = g_SysTick;
-            for (i = 0; i < LED_PWM_CHANNELS; i++) {
-                SetLed(i, 0, BREATH_FADE_MS);
-            }
-            while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
-                ;
-            }
-        }
-    }
-}
 
 void main() {
     
@@ -93,6 +62,10 @@ void main() {
     TR0 = 1;
     ET0 = 1;
     EA = 1;
-    
-    BreathAllLedsLoop();
+
+    App_LightInit();
+
+    for (;;) {
+        App_LightTask();
+    }
 }

@@ -19,7 +19,7 @@ static uint16_t current_brightness[LED_PWM_CHANNELS];
 static uint16_t target_brightness[LED_PWM_CHANNELS];
 static uint16_t fade_rem_ms[LED_PWM_CHANNELS];
 
-extern volatile uint32_t g_SysTick;
+extern volatile uint32_t xdata g_SysTick;
 
 static void LedPwm_ApplyOutputs(uint16_t phase)
 {

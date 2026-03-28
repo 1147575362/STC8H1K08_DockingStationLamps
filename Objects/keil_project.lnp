@@ -1,6 +1,7 @@
 ".\Objects\STARTUP.obj",
 ".\Objects\main.obj",
 ".\Objects\ledPwm.obj",
+".\Objects\app_light.obj",
 ".\Objects\keyRead.obj" 
 TO ".\Objects\keil_project" 
 PRINT(".\Listings\keil_project.m51") RAMSIZE(256) 

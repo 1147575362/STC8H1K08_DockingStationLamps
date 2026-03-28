@@ -1,4 +1,4 @@
-#include "KeyRead.h"
+#include "keyRead.h"
 
 
 static uint32_t Key_Scan(void)
@@ -18,7 +18,7 @@ static uint32_t Key_Scan(void)
 }
 
 //读取独立按键键值
-static uint32_t Key_Read(uint32_t keyLongTimes)
+uint32_t Key_Read(uint32_t keyLongTimes)
 {
   static uint32_t keyValue = 0;    //键值
   static uint32_t keyState = 0;    //键盘状态
