@@ -12,7 +12,7 @@
 volatile uint32_t g_SysTick = 0;
 
 void Timer0_Isr(void) interrupt 1 {
-    LedPwm_Timer0Isr();
+    LedPwm_Timer0Isr(); //10us进入一次
 }
 
 // ---------------------------------------------------------
@@ -49,7 +49,7 @@ void main() {
     GPIO_Init();
 
     
-    /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 100us（供软件 PWM，见 ledPwm.h） */
+    /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） */
     {
         uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
         AUXR |= 0x80;                    /* T0 为 1T */

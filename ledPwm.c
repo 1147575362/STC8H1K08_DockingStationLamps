@@ -1,28 +1,27 @@
 #include "ledPwm.h"
 
 /* --------------------------------------------------------------------------
- * 软件 PWM 原理（每路相同）：
- * - pwm_phase_run 从 0 递增到 PWM_RES-1，再回 0，形成“一个 PWM 周期”
- * - 当前亮度 current[i] 为 0~100：当相位 < current[i] 时输出高，否则低
- * - 占空比 ≈ current/100，用于平均亮度；8 路彼此独立
+ * 软件 PWM（每路相同）：
+ * - pwm_phase_run 从 0 递增到 PWM_RES-1，再回 0，为一个 PWM 周期
+ * - 亮度 0~1000 映射为占空比：相位 < current[i] 时输出高（current 即当前占空比刻度）
+ * - 占空比 ≈ current/1000；8 路独立
  * -------------------------------------------------------------------------- */
 
-#define PWM_RES             100U
+#define PWM_RES             1000U
 
-/* 每 10 次 PWM 中断(100us) = 1ms，用于 SysTick 与渐变 */
-#define TICKS_PER_MS        10U
+/* 每 100 次 PWM 中断(10us) = 1ms，用于 SysTick 与渐变 */
+#define TICKS_PER_MS        100U
 
-static uint8_t  pwm_phase_run;
+static uint16_t pwm_phase_run;
 static uint8_t  tick_div;
 
-static uint8_t  current_brightness[LED_PWM_CHANNELS];
-static uint8_t  target_brightness[LED_PWM_CHANNELS];
+static uint16_t current_brightness[LED_PWM_CHANNELS];
+static uint16_t target_brightness[LED_PWM_CHANNELS];
 static uint16_t fade_rem_ms[LED_PWM_CHANNELS];
 
 extern volatile uint32_t g_SysTick;
 
-/* 根据相位与亮度更新 8 个 GPIO（在中断里调用，求快） */
-static void LedPwm_ApplyOutputs(uint8_t phase)
+static void LedPwm_ApplyOutputs(uint16_t phase)
 {
     uint8_t i;
     for (i = 0; i < LED_PWM_CHANNELS; i++) {
@@ -41,7 +40,6 @@ static void LedPwm_ApplyOutputs(uint8_t phase)
     }
 }
 
-/* 每 1ms 调用一次：把 current 向 target 推进，实现渐变 */
 static void LedPwm_FadeStep1ms(void)
 {
     uint8_t i;
@@ -71,10 +69,10 @@ static void LedPwm_FadeStep1ms(void)
         if (next < 0) {
             next = 0;
         }
-        if (next > 100) {
-            next = 100;
+        if (next > (int32_t)LED_PWM_BRIGHTNESS_MAX) {
+            next = (int32_t)LED_PWM_BRIGHTNESS_MAX;
         }
-        current_brightness[i] = (uint8_t)next;
+        current_brightness[i] = (uint16_t)next;
         fade_rem_ms[i] = (uint16_t)(rem - 1U);
     }
 }
@@ -119,17 +117,21 @@ void LedPwm_Timer0Isr(void)
     }
 }
 
-void SetLed(uint8_t index, uint8_t brightness, uint16_t fade_ms)
+/// @brief 点亮LED接口
+/// @param index 0~7映射到24颗LED
+/// @param brightness 设置目标亮度，范围0~1000
+/// @param fade_ms 渐变时间，尽量选择能够被1000整除的值，如100、200、500
+void SetLed(uint8_t index, uint16_t brightness, uint16_t fade_ms)
 {
-    uint8_t b;
+    uint16_t b;
 
     if (index >= LED_PWM_CHANNELS) {
         return;
     }
 
     b = brightness;
-    if (b > 100U) {
-        b = 100U;
+    if (b > LED_PWM_BRIGHTNESS_MAX) {
+        b = LED_PWM_BRIGHTNESS_MAX;
     }
 
     EA = 0;

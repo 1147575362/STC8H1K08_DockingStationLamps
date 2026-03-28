@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 14:04:20 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 15:58:51 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -59,10 +59,10 @@ line level    source
   49   1          GPIO_Init();
   50   1      
   51   1          
-  52   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 100us（供软件 PWM，见 ledPwm.h）
-             - */
+  52   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） *
+             -/
   53   1          {
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 14:04:20 PAGE 2   
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 15:58:51 PAGE 2   
 
   54   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
   55   2              AUXR |= 0x80;                    /* T0 为 1T */
