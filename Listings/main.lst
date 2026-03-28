@@ -1,4 +1,4 @@
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 15:58:51 PAGE 1   
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 16:35:11 PAGE 1   
 
 
 C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
@@ -22,7 +22,7 @@ line level    source
   12          volatile uint32_t g_SysTick = 0;
   13          
   14          void Timer0_Isr(void) interrupt 1 {
-  15   1          LedPwm_Timer0Isr();
+  15   1          LedPwm_Timer0Isr(); //10us进入一次
   16   1      }
   17          
   18          // ---------------------------------------------------------
@@ -52,40 +52,71 @@ line level    source
   42   1          LedPwm_Init();
   43   1      }
   44          
-  45          void main() {
-  46   1          
-  47   1          // 1. 硬件配置（扩展 SFR 后再配置端口模式）
-  48   1          P_SW2 |= 0x80;
-  49   1          GPIO_Init();
-  50   1      
-  51   1          
-  52   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） *
-             -/
-  53   1          {
-C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 15:58:51 PAGE 2   
+  45          /* 单次渐变时长（毫秒）：渐亮、渐灭各 1s */
+  46          #define BREATH_FADE_MS  1000U
+  47          
+  48          /*
+  49           * 8 路同时：1s 从暗到亮 -> 1s 从亮到暗，循环。
+  50           * 用 g_SysTick 等待每段渐变结束（与 SetLed 的 fade_ms 一致）。
+  51           */
+  52          static void BreathAllLedsLoop(void)
+  53          {
+  54   1          uint8_t i;
+C51 COMPILER V9.60.7.0   MAIN                                                              03/28/2026 16:35:11 PAGE 2   
 
-  54   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
-  55   2              AUXR |= 0x80;                    /* T0 为 1T */
-  56   2              TMOD = (TMOD & 0xF0) | 0x01;     /* T0 模式 1：16 位，需在中断里重装初值 */
-  57   2              TL0 = (uint8_t)(reload & 0xFFU);
-  58   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
-  59   2          }
-  60   1          TR0 = 1;
-  61   1          ET0 = 1;
-  62   1          EA = 1;
-  63   1          
-  64   1          while(1) {
-  65   2              
-  66   2          }
-  67   1      }
+  55   1      
+  56   1          for (;;) {
+  57   2              {
+  58   3                  uint32_t t0 = g_SysTick;
+  59   3                  for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  60   4                      SetLed(i, LED_PWM_BRIGHTNESS_MAX, BREATH_FADE_MS);
+  61   4                  }
+  62   3                  while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
+  63   4                      ;
+  64   4                  }
+  65   3              }
+  66   2              {
+  67   3                  uint32_t t0 = g_SysTick;
+  68   3                  for (i = 0; i < LED_PWM_CHANNELS; i++) {
+  69   4                      SetLed(i, 0, BREATH_FADE_MS);
+  70   4                  }
+  71   3                  while ((uint32_t)(g_SysTick - t0) < BREATH_FADE_MS) {
+  72   4                      ;
+  73   4                  }
+  74   3              }
+  75   2          }
+  76   1      }
+  77          
+  78          void main() {
+  79   1          
+  80   1          // 1. 硬件配置（扩展 SFR 后再配置端口模式）
+  81   1          P_SW2 |= 0x80;
+  82   1          GPIO_Init();
+  83   1      
+  84   1          
+  85   1          /* 2. Timer0：1T 模式，16 位定时器模式 1，周期约 10us（1000 级 PWM，见 ledPwm.h） *
+             -/
+  86   1          {
+  87   2              uint16_t reload = (uint16_t)LED_PWM_T0_RELOAD;
+  88   2              AUXR |= 0x80;                    /* T0 为 1T */
+  89   2              TMOD = (TMOD & 0xF0) | 0x01;     /* T0 模式 1：16 位，需在中断里重装初值 */
+  90   2              TL0 = (uint8_t)(reload & 0xFFU);
+  91   2              TH0 = (uint8_t)((reload >> 8) & 0xFFU);
+  92   2          }
+  93   1          TR0 = 1;
+  94   1          ET0 = 1;
+  95   1          EA = 1;
+  96   1          
+  97   1          BreathAllLedsLoop();
+  98   1      }
 
 
 MODULE INFORMATION:   STATIC OVERLAYABLE
-   CODE SIZE        =    125    ----
+   CODE SIZE        =    280    ----
    CONSTANT SIZE    =   ----    ----
    XDATA SIZE       =   ----    ----
    PDATA SIZE       =   ----    ----
-   DATA SIZE        =      4       2
+   DATA SIZE        =      4       7
    IDATA SIZE       =   ----    ----
    BIT SIZE         =   ----    ----
 END OF MODULE INFORMATION.
