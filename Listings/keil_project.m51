@@ -1,4 +1,4 @@
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    03/28/2026  18:12:57  PAGE 1
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                    04/07/2026  19:58:09  PAGE 1
 
 
 BL51 BANKED LINKER/LOCATER V6.22.4.0, INVOKED BY:
@@ -32,101 +32,119 @@ LINK MAP OF MODULE:  .\Objects\keil_project (?C_STARTUP)
 
             * * * * * * *   D A T A   M E M O R Y   * * * * * * *
             REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
-            DATA    0008H     0033H     UNIT         ?DT?LEDPWM
-            DATA    003BH     001BH     UNIT         _DATA_GROUP_
-            DATA    0056H     0018H     UNIT         ?DT?KEYREAD
-            DATA    006EH     0010H     UNIT         ?DT?APP_LIGHT
-            IDATA   007EH     0001H     UNIT         ?STACK
+            DATA    0008H     0034H     UNIT         ?DT?LEDPWM
+            DATA    003CH     0019H     UNIT         _DATA_GROUP_
+            DATA    0055H     0018H     UNIT         ?DT?KEYREAD
+            DATA    006DH     0010H     UNIT         ?DT?APP_LIGHT
+            IDATA   007DH     0001H     UNIT         ?STACK
 
             * * * * * * *  X D A T A   M E M O R Y  * * * * * * *
             XDATA   0000H     0004H     UNIT         ?XD?MAIN
 
             * * * * * * *   C O D E   M E M O R Y   * * * * * * *
             CODE    0000H     0003H     ABSOLUTE     
-                    0003H     0008H                  *** GAP ***
+            CODE    0003H     0007H     UNIT         ?PR?_LEDPWM_TIMER0SETRELOAD?LEDPWM
+                    000AH     0001H                  *** GAP ***
             CODE    000BH     0003H     ABSOLUTE     
             CODE    000EH     01C6H     UNIT         ?PR?_KEY_READ?KEYREAD
             CODE    01D4H     0140H     UNIT         ?PR?APP_LIGHTTASK?APP_LIGHT
-            CODE    0314H     00F8H     UNIT         ?C?LIB_CODE
-            CODE    040CH     00F7H     UNIT         ?PR?LEDPWM_FADESTEP1MS?LEDPWM
-            CODE    0503H     008FH     UNIT         ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
-            CODE    0592H     008CH     UNIT         ?C_C51STARTUP
-            CODE    061EH     005AH     UNIT         ?PR?LEDPWM_TIMER0ISR?LEDPWM
-            CODE    0678H     0048H     UNIT         ?PR?_SETLED?LEDPWM
-            CODE    06C0H     0041H     UNIT         ?PR?STARTWATER?APP_LIGHT
-            CODE    0701H     003BH     UNIT         ?PR?TIMER0_ISR?MAIN
-            CODE    073CH     003AH     UNIT         ?PR?STARTFADEOUT?APP_LIGHT
-            CODE    0776H     0030H     UNIT         ?PR?LEDPWM_INIT?LEDPWM
-            CODE    07A6H     002DH     UNIT         ?PR?MAIN?MAIN
-            CODE    07D3H     002CH     UNIT         ?C_INITSEG
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 2
+            CODE    0314H     0116H     UNIT         ?PR?LEDPWM_FADESTEP1MS?LEDPWM
+            CODE    042AH     00F8H     UNIT         ?C?LIB_CODE
+            CODE    0522H     008FH     UNIT         ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
+            CODE    05B1H     008CH     UNIT         ?C_C51STARTUP
+            CODE    063DH     006AH     UNIT         ?PR?_SETLED?LEDPWM
+            CODE    06A7H     0053H     UNIT         ?PR?LEDPWM_TIMER0ISR?LEDPWM
+            CODE    06FAH     0041H     UNIT         ?PR?STARTWATER?APP_LIGHT
+            CODE    073BH     003BH     UNIT         ?PR?TIMER0_ISR?MAIN
+            CODE    0776H     003AH     UNIT         ?PR?STARTFADEOUT?APP_LIGHT
+            CODE    07B0H     0033H     UNIT         ?PR?LEDPWM_ALLCHANNELSIDLE?LEDPWM
+            CODE    07E3H     0033H     UNIT         ?PR?LEDPWM_INIT?LEDPWM
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 2
 
 
-            CODE    07FFH     001CH     UNIT         ?PR?APP_LIGHTINIT?APP_LIGHT
-            CODE    081BH     001BH     UNIT         ?PR?GPIO_INIT?MAIN
-            CODE    0836H     0017H     UNIT         ?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT
-            CODE    084DH     0010H     UNIT         ?PR?KEY_SCAN?KEYREAD
+            CODE    0816H     0030H     UNIT         ?PR?MAIN?MAIN
+            CODE    0846H     002CH     UNIT         ?C_INITSEG
+            CODE    0872H     001CH     UNIT         ?PR?APP_LIGHTINIT?APP_LIGHT
+            CODE    088EH     001BH     UNIT         ?PR?GPIO_INIT?MAIN
+            CODE    08A9H     0017H     UNIT         ?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT
+            CODE    08C0H     0011H     UNIT         ?PR?LEDPWM_ENTERFASTPWM?LEDPWM
+            CODE    08D1H     0010H     UNIT         ?PR?LEDPWM_ENTERSLOWTICK?LEDPWM
+            CODE    08E1H     0010H     UNIT         ?PR?KEY_SCAN?KEYREAD
 
 
 
 OVERLAY MAP OF MODULE:   .\Objects\keil_project (?C_STARTUP)
 
 
-SEGMENT                                    DATA_GROUP 
-  +--> CALLED SEGMENT                    START    LENGTH
---------------------------------------------------------
-?C_C51STARTUP                            -----    -----
+SEGMENT                                      DATA_GROUP 
+  +--> CALLED SEGMENT                      START    LENGTH
+----------------------------------------------------------
+?C_C51STARTUP                              -----    -----
   +--> ?PR?MAIN?MAIN
   +--> ?C_INITSEG
 
-?PR?MAIN?MAIN                            003BH    0002H
+?PR?MAIN?MAIN                              003CH    0002H
   +--> ?PR?GPIO_INIT?MAIN
   +--> ?PR?APP_LIGHTINIT?APP_LIGHT
   +--> ?PR?APP_LIGHTTASK?APP_LIGHT
 
-?PR?GPIO_INIT?MAIN                       -----    -----
+?PR?GPIO_INIT?MAIN                         -----    -----
   +--> ?PR?LEDPWM_INIT?LEDPWM
 
-?PR?LEDPWM_INIT?LEDPWM                   -----    -----
+?PR?LEDPWM_INIT?LEDPWM                     -----    -----
   +--> ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
 
-?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM          004DH    0003H
+?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM            004CH    0003H
 
-?PR?APP_LIGHTINIT?APP_LIGHT              -----    -----
+?PR?APP_LIGHTINIT?APP_LIGHT                -----    -----
   +--> ?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT
 
-?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT         004AH    0001H
+?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT           004BH    0001H
   +--> ?PR?_SETLED?LEDPWM
 
-?PR?APP_LIGHTTASK?APP_LIGHT              003DH    0009H
-  +--> ?PR?STARTWATER?APP_LIGHT
+?PR?_SETLED?LEDPWM                         -----    -----
+  +--> ?PR?LEDPWM_ENTERFASTPWM?LEDPWM
+  +--> ?PR?LEDPWM_ALLCHANNELSIDLE?LEDPWM
+  +--> ?PR?LEDPWM_ENTERSLOWTICK?LEDPWM
+
+?PR?LEDPWM_ENTERFASTPWM?LEDPWM             -----    -----
+  +--> ?PR?_LEDPWM_TIMER0SETRELOAD?LEDPWM
+
+?PR?LEDPWM_ENTERSLOWTICK?LEDPWM            -----    -----
+  +--> ?PR?_LEDPWM_TIMER0SETRELOAD?LEDPWM
+
+?PR?APP_LIGHTTASK?APP_LIGHT                003EH    0009H
   +--> ?PR?STARTFADEOUT?APP_LIGHT
+  +--> ?PR?STARTWATER?APP_LIGHT
   +--> ?PR?_SETLED?LEDPWM
   +--> ?PR?_KEY_READ?KEYREAD
 
-?PR?STARTWATER?APP_LIGHT                 0046H    0004H
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 3
+
+
+?PR?STARTFADEOUT?APP_LIGHT                 0047H    0001H
+  +--> ?PR?_SETLED?LEDPWM
+
+?PR?STARTWATER?APP_LIGHT                   0047H    0004H
   +--> ?PR?ALLLEDOFFIMMEDIATE?APP_LIGHT
   +--> ?PR?_SETLED?LEDPWM
 
-?PR?STARTFADEOUT?APP_LIGHT               0046H    0001H
-  +--> ?PR?_SETLED?LEDPWM
-
-?PR?_KEY_READ?KEYREAD                    0046H    0004H
+?PR?_KEY_READ?KEYREAD                      0047H    0004H
   +--> ?PR?KEY_SCAN?KEYREAD
 
 *** NEW ROOT ***************************************************
 
-?PR?TIMER0_ISR?MAIN                      -----    -----
+?PR?TIMER0_ISR?MAIN                        -----    -----
   +--> ?PR?LEDPWM_TIMER0ISR?LEDPWM
 
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 3
-
-
-?PR?LEDPWM_TIMER0ISR?LEDPWM              004BH    0002H
-  +--> ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
+?PR?LEDPWM_TIMER0ISR?LEDPWM                -----    -----
+  +--> ?PR?_LEDPWM_TIMER0SETRELOAD?LEDPWM
   +--> ?PR?LEDPWM_FADESTEP1MS?LEDPWM
+  +--> ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
+  +--> ?PR?LEDPWM_ALLCHANNELSIDLE?LEDPWM
+  +--> ?PR?LEDPWM_ENTERSLOWTICK?LEDPWM
 
-?PR?LEDPWM_FADESTEP1MS?LEDPWM            004DH    0009H
+?PR?LEDPWM_FADESTEP1MS?LEDPWM              004CH    0009H
 
 
 
@@ -136,8 +154,8 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   ----------------------------------
 
   -------         MODULE        ?C_STARTUP
-  C:0592H         SEGMENT       ?C_C51STARTUP
-  I:007EH         SEGMENT       ?STACK
+  C:05B1H         SEGMENT       ?C_C51STARTUP
+  I:007DH         SEGMENT       ?STACK
   C:0000H         PUBLIC        ?C_STARTUP
   D:00E0H         SYMBOL        ACC
   D:00F0H         SYMBOL        B
@@ -146,7 +164,7 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   N:0000H         SYMBOL        IBPSTACK
   N:0100H         SYMBOL        IBPSTACKTOP
   N:0080H         SYMBOL        IDATALEN
-  C:0595H         SYMBOL        IDATALOOP
+  C:05B4H         SYMBOL        IDATALOOP
   N:0000H         SYMBOL        PBPSTACK
   N:0100H         SYMBOL        PBPSTACKTOP
   N:0000H         SYMBOL        PDATALEN
@@ -155,18 +173,21 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   N:0000H         SYMBOL        PPAGEENABLE
   D:00A0H         SYMBOL        PPAGE_SFR
   D:0081H         SYMBOL        SP
-  C:0592H         SYMBOL        STARTUP1
+  C:05B1H         SYMBOL        STARTUP1
   N:0000H         SYMBOL        XBPSTACK
   N:0000H         SYMBOL        XBPSTACKTOP
   N:0000H         SYMBOL        XDATALEN
   N:0000H         SYMBOL        XDATASTART
   C:0000H         LINE#         126
-  C:0592H         LINE#         133
-  C:0594H         LINE#         134
-  C:0595H         LINE#         135
-  C:0596H         LINE#         136
-  C:0598H         LINE#         185
-  C:059BH         LINE#         196
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 4
+
+
+  C:05B1H         LINE#         133
+  C:05B3H         LINE#         134
+  C:05B4H         LINE#         135
+  C:05B5H         LINE#         136
+  C:05B7H         LINE#         185
+  C:05BAH         LINE#         196
   -------         ENDMOD        ?C_STARTUP
 
   -------         MODULE        MAIN
@@ -179,9 +200,6 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   D:00B1H         PUBLIC        P3M1
   D:00A0H         PUBLIC        P2
   D:00B0H         PUBLIC        P3
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 4
-
-
   D:00C0H         PUBLIC        P4
   D:00C8H         PUBLIC        P5
   D:00E8H         PUBLIC        P6
@@ -191,14 +209,15 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   D:00A8H         PUBLIC        IE
   X:0000H         PUBLIC        g_SysTick
   D:00B8H         PUBLIC        IP
-  C:07A6H         PUBLIC        main
-  C:081BH         PUBLIC        GPIO_Init
+  C:0816H         PUBLIC        main
+  C:088EH         PUBLIC        GPIO_Init
+  D:0087H         PUBLIC        PCON
   D:0098H         PUBLIC        SCON
   D:0089H         PUBLIC        TMOD
   D:0088H         PUBLIC        TCON
   D:00F0H         PUBLIC        B
   D:008EH         PUBLIC        AUXR
-  C:0701H         PUBLIC        Timer0_Isr
+  C:073BH         PUBLIC        Timer0_Isr
   D:00E0H         PUBLIC        ACC
   B:00A8H.1       PUBLIC        ET0
   D:008CH         PUBLIC        TH0
@@ -206,46 +225,47 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   B:0088H.4       PUBLIC        TR0
   D:00D0H         PUBLIC        PSW
   -------         PROC          TIMER0_ISR
-  C:0701H         LINE#         15
-  C:071EH         LINE#         16
-  C:0721H         LINE#         17
+  C:073BH         LINE#         15
+  C:0758H         LINE#         16
+  C:075BH         LINE#         17
   -------         ENDPROC       TIMER0_ISR
   -------         PROC          GPIO_INIT
-  C:081BH         LINE#         30
-  C:081BH         LINE#         32
-  C:081EH         LINE#         33
-  C:0821H         LINE#         34
-  C:0824H         LINE#         36
-  C:0827H         LINE#         37
-  C:082AH         LINE#         38
-  C:082DH         LINE#         41
-  C:0830H         LINE#         42
-  C:0833H         LINE#         43
+  C:088EH         LINE#         30
+  C:088EH         LINE#         32
+  C:0891H         LINE#         33
+  C:0894H         LINE#         34
+  C:0897H         LINE#         36
+  C:089AH         LINE#         37
+  C:089DH         LINE#         38
+  C:08A0H         LINE#         41
+  C:08A3H         LINE#         42
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 5
+
+
+  C:08A6H         LINE#         43
   -------         ENDPROC       GPIO_INIT
   -------         PROC          MAIN
   -------         DO            
-  D:003BH         SYMBOL        reload
+  D:003CH         SYMBOL        reload
   -------         ENDDO         
-  C:07A6H         LINE#         47
-  C:07A6H         LINE#         50
-  C:07A9H         LINE#         51
-  C:07ACH         LINE#         55
-  C:07ACH         LINE#         56
-  C:07B2H         LINE#         57
-  C:07B5H         LINE#         58
-  C:07BDH         LINE#         59
-  C:07C1H         LINE#         60
-  C:07C5H         LINE#         61
-  C:07C5H         LINE#         62
-  C:07C7H         LINE#         63
-  C:07C9H         LINE#         64
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 5
-
-
-  C:07CBH         LINE#         66
-  C:07CEH         LINE#         68
-  C:07CEH         LINE#         69
-  C:07D1H         LINE#         70
+  C:0816H         LINE#         47
+  C:0816H         LINE#         50
+  C:0819H         LINE#         51
+  C:081CH         LINE#         55
+  C:081CH         LINE#         56
+  C:0822H         LINE#         57
+  C:0825H         LINE#         58
+  C:082DH         LINE#         59
+  C:0831H         LINE#         60
+  C:0835H         LINE#         61
+  C:0835H         LINE#         62
+  C:0837H         LINE#         63
+  C:0839H         LINE#         64
+  C:083BH         LINE#         66
+  C:083EH         LINE#         68
+  C:083EH         LINE#         69
+  C:0841H         LINE#         71
+  C:0844H         LINE#         72
   -------         ENDPROC       MAIN
   -------         ENDMOD        MAIN
 
@@ -262,21 +282,27 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   B:00A8H.7       PUBLIC        EA
   D:00F8H         PUBLIC        P7
   D:00A8H         PUBLIC        IE
-  C:061EH         PUBLIC        LedPwm_Timer0Isr
+  C:06A7H         PUBLIC        LedPwm_Timer0Isr
   D:00B8H         PUBLIC        IP
   D:000AH         SYMBOL        current_brightness
   D:001AH         SYMBOL        target_brightness
   D:0098H         PUBLIC        SCON
   D:0088H         PUBLIC        TCON
-  C:0503H         SYMBOL        _LedPwm_ApplyOutputs
+  C:0522H         SYMBOL        _LedPwm_ApplyOutputs
   D:00F0H         PUBLIC        B
-  C:0776H         PUBLIC        LedPwm_Init
-  C:0678H         PUBLIC        _SetLed
+  C:07E3H         PUBLIC        LedPwm_Init
+  C:063DH         PUBLIC        _SetLed
   D:00E0H         PUBLIC        ACC
   D:008CH         PUBLIC        TH0
   D:008AH         PUBLIC        TL0
-  C:040CH         SYMBOL        LedPwm_FadeStep1ms
+  C:0333H         SYMBOL        LedPwm_FadeStep1ms
   D:002AH         SYMBOL        tick_div
+  C:08D1H         SYMBOL        LedPwm_EnterSlowTick
+  C:0003H         SYMBOL        _LedPwm_Timer0SetReload
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 6
+
+
+  D:002BH         SYMBOL        pwm_fast_mode
   B:0090H.1       PUBLIC        PIN_PWM1
   B:0090H.2       PUBLIC        PIN_PWM2
   B:0090H.3       PUBLIC        PIN_PWM3
@@ -284,147 +310,203 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   B:0090H.5       PUBLIC        PIN_PWM5
   B:00B0H.3       PUBLIC        PIN_PWM6
   B:00B0H.4       PUBLIC        PIN_PWM7
+  C:08C0H         SYMBOL        LedPwm_EnterFastPwm
   B:0090H.0       PUBLIC        PIN_PWM8
-  D:002BH         SYMBOL        fade_rem_ms
+  D:002CH         SYMBOL        fade_rem_ms
+  C:07B0H         SYMBOL        LedPwm_AllChannelsIdle
   D:00D0H         PUBLIC        PSW
+  -------         PROC          LEDPWM_ALLCHANNELSIDLE
+  -------         DO            
+  D:0007H         SYMBOL        i
+  -------         ENDDO         
+  C:07B0H         LINE#         25
+  C:07B0H         LINE#         26
+  C:07B0H         LINE#         28
+  C:07B2H         LINE#         29
+  C:07D9H         LINE#         30
+  C:07DCH         LINE#         31
+  C:07DCH         LINE#         32
+  C:07E0H         LINE#         33
+  C:07E2H         LINE#         34
+  -------         ENDPROC       LEDPWM_ALLCHANNELSIDLE
+  -------         PROC          _LEDPWM_TIMER0SETRELOAD
+  D:0006H         SYMBOL        reload
+  C:0003H         LINE#         36
+  C:0003H         LINE#         37
+  C:0003H         LINE#         38
+  C:0006H         LINE#         39
+  C:0009H         LINE#         40
+  -------         ENDPROC       _LEDPWM_TIMER0SETRELOAD
+  -------         PROC          LEDPWM_ENTERSLOWTICK
+  C:08D1H         LINE#         42
+  C:08D1H         LINE#         43
+  C:08D1H         LINE#         44
+  C:08D4H         LINE#         45
+  C:08D8H         LINE#         46
+  C:08DAH         LINE#         47
+  -------         ENDPROC       LEDPWM_ENTERSLOWTICK
+  -------         PROC          LEDPWM_ENTERFASTPWM
+  C:08C0H         LINE#         50
+  C:08C0H         LINE#         51
+  C:08C0H         LINE#         52
+  C:08C3H         LINE#         53
+  C:08C8H         LINE#         54
+  C:08CAH         LINE#         55
+  -------         ENDPROC       LEDPWM_ENTERFASTPWM
   -------         PROC          _LEDPWM_APPLYOUTPUTS
-  D:004DH         SYMBOL        phase
+  D:004CH         SYMBOL        phase
   -------         DO            
   D:0007H         SYMBOL        i
   -------         DO            
-  D:004FH         SYMBOL        on
-  -------         ENDDO         
-  -------         ENDDO         
-  C:0503H         LINE#         24
-  C:0507H         LINE#         25
-  C:0507H         LINE#         27
-  C:0509H         LINE#         28
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 6
+  D:004EH         SYMBOL        on
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 7
 
 
-  C:0525H         LINE#         29
-  C:054AH         LINE#         30
-  C:0552H         LINE#         31
-  C:055AH         LINE#         32
-  C:0562H         LINE#         33
-  C:056AH         LINE#         34
-  C:0572H         LINE#         35
-  C:057AH         LINE#         36
-  C:0582H         LINE#         37
-  C:0588H         LINE#         38
-  C:0588H         LINE#         39
-  C:0588H         LINE#         40
-  C:0591H         LINE#         41
+  -------         ENDDO         
+  -------         ENDDO         
+  C:0522H         LINE#         58
+  C:0526H         LINE#         59
+  C:0526H         LINE#         61
+  C:0528H         LINE#         62
+  C:0544H         LINE#         63
+  C:0569H         LINE#         64
+  C:0571H         LINE#         65
+  C:0579H         LINE#         66
+  C:0581H         LINE#         67
+  C:0589H         LINE#         68
+  C:0591H         LINE#         69
+  C:0599H         LINE#         70
+  C:05A1H         LINE#         71
+  C:05A7H         LINE#         72
+  C:05A7H         LINE#         73
+  C:05A7H         LINE#         74
+  C:05B0H         LINE#         75
   -------         ENDPROC       _LEDPWM_APPLYOUTPUTS
+  -------         PROC          L?0060
+  -------         ENDPROC       L?0060
   -------         PROC          LEDPWM_FADESTEP1MS
   -------         DO            
-  D:004DH         SYMBOL        i
+  D:004CH         SYMBOL        i
   -------         DO            
-  D:004EH         SYMBOL        rem
-  D:0050H         SYMBOL        diff
-  D:0052H         SYMBOL        step
-  D:0054H         SYMBOL        next
+  D:004DH         SYMBOL        rem
+  D:004FH         SYMBOL        diff
+  D:0051H         SYMBOL        step
+  D:0053H         SYMBOL        next
   -------         ENDDO         
   -------         ENDDO         
-  C:040CH         LINE#         43
-  C:040CH         LINE#         44
-  C:040CH         LINE#         46
-  C:040FH         LINE#         52
-  C:041DH         LINE#         53
-  C:0424H         LINE#         54
-  C:0424H         LINE#         55
-  C:0424H         LINE#         57
-  C:042CH         LINE#         58
-  C:0444H         LINE#         59
-  C:044FH         LINE#         60
-  C:0452H         LINE#         61
-  C:0452H         LINE#         63
-  C:0471H         LINE#         64
-  C:047FH         LINE#         65
-  C:0485H         LINE#         66
-  C:04A0H         LINE#         67
-  C:04A0H         LINE#         68
-  C:04AAH         LINE#         69
-  C:04B1H         LINE#         70
-  C:04B6H         LINE#         71
-  C:04B6H         LINE#         72
-  C:04CDH         LINE#         73
-  C:04D3H         LINE#         74
-  C:04D3H         LINE#         75
-  C:04E1H         LINE#         76
-  C:04F7H         LINE#         77
-  C:0502H         LINE#         78
+  C:0333H         LINE#         77
+  C:0333H         LINE#         78
+  C:0333H         LINE#         80
+  C:0336H         LINE#         86
+  C:0344H         LINE#         87
+  C:034BH         LINE#         88
+  C:034BH         LINE#         89
+  C:034BH         LINE#         91
+  C:0353H         LINE#         92
+  C:036BH         LINE#         93
+  C:0376H         LINE#         94
+  C:0379H         LINE#         95
+  C:0379H         LINE#         97
+  C:0398H         LINE#         98
+  C:03A6H         LINE#         99
+  C:03ACH         LINE#         100
+  C:03C7H         LINE#         101
+  C:03C7H         LINE#         102
+  C:03D1H         LINE#         103
+  C:03D8H         LINE#         104
+  C:03DDH         LINE#         105
+  C:03DDH         LINE#         106
+  C:03F4H         LINE#         107
+  C:03FAH         LINE#         108
+  C:03FAH         LINE#         109
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 8
+
+
+  C:0408H         LINE#         110
+  C:041EH         LINE#         111
+  C:0429H         LINE#         112
   -------         ENDPROC       LEDPWM_FADESTEP1MS
   -------         PROC          LEDPWM_INIT
   -------         DO            
   D:0007H         SYMBOL        i
   -------         ENDDO         
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 7
-
-
-  C:0776H         LINE#         80
-  C:0776H         LINE#         81
-  C:0776H         LINE#         84
-  C:077BH         LINE#         85
-  C:077DH         LINE#         87
-  C:077EH         LINE#         88
-  C:0788H         LINE#         89
-  C:0792H         LINE#         90
-  C:079CH         LINE#         91
-  C:07A0H         LINE#         93
+  C:07E3H         LINE#         114
+  C:07E3H         LINE#         115
+  C:07E3H         LINE#         118
+  C:07E8H         LINE#         119
+  C:07EAH         LINE#         120
+  C:07EDH         LINE#         122
+  C:07EEH         LINE#         123
+  C:07F8H         LINE#         124
+  C:0802H         LINE#         125
+  C:080CH         LINE#         126
+  C:0810H         LINE#         128
   -------         ENDPROC       LEDPWM_INIT
   -------         PROC          LEDPWM_TIMER0ISR
-  -------         DO            
-  D:004BH         SYMBOL        reload
-  -------         ENDDO         
-  C:061EH         LINE#         96
-  C:061EH         LINE#         97
-  C:061EH         LINE#         99
-  C:061EH         LINE#         100
-  C:0624H         LINE#         101
-  C:0628H         LINE#         102
-  C:062CH         LINE#         103
-  C:062CH         LINE#         105
-  C:0634H         LINE#         106
-  C:063DH         LINE#         107
-  C:0642H         LINE#         108
-  C:0642H         LINE#         110
-  C:0649H         LINE#         112
-  C:064BH         LINE#         113
-  C:0652H         LINE#         114
-  C:0655H         LINE#         115
-  C:0674H         LINE#         116
-  C:0677H         LINE#         117
-  C:0677H         LINE#         118
+  C:06A7H         LINE#         131
+  C:06A7H         LINE#         132
+  C:06A7H         LINE#         133
+  C:06ABH         LINE#         134
+  C:06B2H         LINE#         135
+  C:06B2H         LINE#         136
+  C:06B5H         LINE#         137
+  C:06B7H         LINE#         139
+  C:06B7H         LINE#         141
+  C:06BEH         LINE#         143
+  C:06C6H         LINE#         144
+  C:06CFH         LINE#         145
+  C:06D4H         LINE#         146
+  C:06D4H         LINE#         148
+  C:06DBH         LINE#         150
+  C:06DDH         LINE#         151
+  C:06E4H         LINE#         152
+  C:06E7H         LINE#         153
+  C:06E7H         LINE#         154
+  C:06EAH         LINE#         155
+  C:06F0H         LINE#         156
+  C:06F3H         LINE#         157
+  C:06F9H         LINE#         158
+  C:06F9H         LINE#         159
+  C:06F9H         LINE#         160
   -------         ENDPROC       LEDPWM_TIMER0ISR
   -------         PROC          _SETLED
-  D:0007H         SYMBOL        index
+  D:0001H         SYMBOL        index
   D:0004H         SYMBOL        brightness
   D:0002H         SYMBOL        fade_ms
   -------         DO            
   D:0004H         SYMBOL        b
   -------         ENDDO         
-  C:0678H         LINE#         124
-  C:0678H         LINE#         125
-  C:0678H         LINE#         128
-  C:067EH         LINE#         130
-  C:067EH         LINE#         132
-  C:067EH         LINE#         133
-  C:0686H         LINE#         134
-  C:068AH         LINE#         135
-  C:068AH         LINE#         137
-  C:068CH         LINE#         138
-  C:0697H         LINE#         139
-  C:069BH         LINE#         140
-  C:06A6H         LINE#         141
-  C:06B0H         LINE#         142
-  C:06B2H         LINE#         143
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 8
+  C:063DH         LINE#         166
+  C:063FH         LINE#         167
+  C:063FH         LINE#         170
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 9
 
 
-  C:06BDH         LINE#         144
-  C:06BDH         LINE#         145
-  C:06BFH         LINE#         146
+  C:0645H         LINE#         172
+  C:0645H         LINE#         174
+  C:0645H         LINE#         175
+  C:064DH         LINE#         176
+  C:0651H         LINE#         177
+  C:0651H         LINE#         179
+  C:0653H         LINE#         180
+  C:065BH         LINE#         181
+  C:065FH         LINE#         182
+  C:0662H         LINE#         183
+  C:0662H         LINE#         184
+  C:0662H         LINE#         185
+  C:066DH         LINE#         186
+  C:0671H         LINE#         187
+  C:067CH         LINE#         188
+  C:0686H         LINE#         189
+  C:0688H         LINE#         190
+  C:0693H         LINE#         191
+  C:0693H         LINE#         192
+  C:069BH         LINE#         193
+  C:06A1H         LINE#         194
+  C:06A4H         LINE#         195
+  C:06A4H         LINE#         196
+  C:06A4H         LINE#         197
+  C:06A6H         LINE#         198
   -------         ENDPROC       _SETLED
   -------         ENDMOD        LEDPWM
 
@@ -439,84 +521,87 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   D:00E8H         PUBLIC        P6
   D:00F8H         PUBLIC        P7
   B:00B0H.7       PUBLIC        PIN_DOOR_SIG_MCU
-  D:006EH         SYMBOL        s_fade_end_tick
+  D:006DH         SYMBOL        s_fade_end_tick
   D:00A8H         PUBLIC        IE
   C:01D4H         PUBLIC        App_LightTask
-  C:07FFH         PUBLIC        App_LightInit
-  C:06C0H         SYMBOL        StartWater
+  C:0872H         PUBLIC        App_LightInit
+  C:06FAH         SYMBOL        StartWater
   D:00B8H         PUBLIC        IP
-  D:0072H         SYMBOL        s_water_next_tick
-  D:0076H         SYMBOL        s_door_prev
-  D:0077H         SYMBOL        s_fx
+  D:0071H         SYMBOL        s_water_next_tick
+  D:0075H         SYMBOL        s_door_prev
+  D:0076H         SYMBOL        s_fx
   D:0098H         PUBLIC        SCON
-  D:0078H         SYMBOL        s_key_last
+  D:0077H         SYMBOL        s_key_last
   D:0088H         PUBLIC        TCON
-  C:073CH         SYMBOL        StartFadeOut
+  C:0776H         SYMBOL        StartFadeOut
   D:00F0H         PUBLIC        B
-  D:007CH         SYMBOL        s_water_next_idx
+  D:007BH         SYMBOL        s_water_next_idx
   D:00E0H         PUBLIC        ACC
-  C:0836H         SYMBOL        AllLedOffImmediate
-  D:007DH         SYMBOL        s_light_state
+  C:08A9H         SYMBOL        AllLedOffImmediate
+  D:007CH         SYMBOL        s_light_state
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 10
+
+
   D:00D0H         PUBLIC        PSW
   -------         PROC          ALLLEDOFFIMMEDIATE
   -------         DO            
-  D:004AH         SYMBOL        i
+  D:004BH         SYMBOL        i
   -------         ENDDO         
-  C:0836H         LINE#         24
-  C:0836H         LINE#         25
-  C:0836H         LINE#         27
-  C:0839H         LINE#         28
-  C:0843H         LINE#         29
-  C:084CH         LINE#         30
+  C:08A9H         LINE#         24
+  C:08A9H         LINE#         25
+  C:08A9H         LINE#         27
+  C:08ACH         LINE#         28
+  C:08B6H         LINE#         29
+  C:08BFH         LINE#         30
   -------         ENDPROC       ALLLEDOFFIMMEDIATE
   -------         PROC          STARTWATER
   -------         DO            
-  D:0046H         SYMBOL        t
+  D:0047H         SYMBOL        t
   -------         ENDDO         
-  C:06C0H         LINE#         32
-  C:06C0H         LINE#         33
-  C:06C0H         LINE#         36
-  C:06C3H         LINE#         37
-  C:06C6H         LINE#         38
-  C:06C9H         LINE#         39
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 9
-
-
-  C:06DEH         LINE#         40
-  C:06E1H         LINE#         41
-  C:06F4H         LINE#         42
+  C:06FAH         LINE#         32
+  C:06FAH         LINE#         33
+  C:06FAH         LINE#         36
+  C:06FDH         LINE#         37
+  C:0700H         LINE#         38
+  C:0703H         LINE#         39
+  C:0718H         LINE#         40
+  C:071BH         LINE#         41
+  C:072EH         LINE#         42
   -------         ENDPROC       STARTWATER
   -------         PROC          STARTFADEOUT
   -------         DO            
-  D:0046H         SYMBOL        i
+  D:0047H         SYMBOL        i
   -------         ENDDO         
-  C:073CH         LINE#         45
-  C:073CH         LINE#         46
-  C:073CH         LINE#         49
-  C:073FH         LINE#         50
-  C:074BH         LINE#         51
-  C:0754H         LINE#         52
-  C:0757H         LINE#         53
-  C:0775H         LINE#         54
+  C:0776H         LINE#         45
+  C:0776H         LINE#         46
+  C:0776H         LINE#         49
+  C:0779H         LINE#         50
+  C:0785H         LINE#         51
+  C:078EH         LINE#         52
+  C:0791H         LINE#         53
+  C:07AFH         LINE#         54
   -------         ENDPROC       STARTFADEOUT
   -------         PROC          APP_LIGHTINIT
-  C:07FFH         LINE#         56
-  C:07FFH         LINE#         57
-  C:07FFH         LINE#         58
-  C:0802H         LINE#         59
-  C:0804H         LINE#         60
-  C:080FH         LINE#         61
-  C:0818H         LINE#         62
+  C:0872H         LINE#         56
+  C:0872H         LINE#         57
+  C:0872H         LINE#         58
+  C:0875H         LINE#         59
+  C:0877H         LINE#         60
+  C:0882H         LINE#         61
+  C:088BH         LINE#         62
   -------         ENDPROC       APP_LIGHTINIT
   -------         PROC          APP_LIGHTTASK
   -------         DO            
-  D:003DH         SYMBOL        now
-  D:0041H         SYMBOL        keyVal
-  D:0045H         SYMBOL        door_now
+  D:003EH         SYMBOL        now
+  D:0042H         SYMBOL        keyVal
+  D:0046H         SYMBOL        door_now
   -------         ENDDO         
   C:01D4H         LINE#         65
   C:01D4H         LINE#         66
   C:01D4H         LINE#         71
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 11
+
+
   C:01E9H         LINE#         73
   C:01F4H         LINE#         74
   C:01FAH         LINE#         75
@@ -539,9 +624,6 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   C:0286H         LINE#         95
   C:0286H         LINE#         97
   C:02A1H         LINE#         98
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 10
-
-
   C:02A4H         LINE#         99
   C:02A6H         LINE#         100
   C:02A6H         LINE#         102
@@ -573,10 +655,13 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   D:00F8H         PUBLIC        P7
   C:000EH         PUBLIC        _Key_Read
   D:00A8H         PUBLIC        IE
-  C:084DH         SYMBOL        Key_Scan
+  C:08E1H         SYMBOL        Key_Scan
   D:00B8H         PUBLIC        IP
   D:0098H         PUBLIC        SCON
   D:0088H         PUBLIC        TCON
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 12
+
+
   D:00F0H         PUBLIC        B
   B:00B0H.6       PUBLIC        PIN_TOUCH_IO
   D:00E0H         PUBLIC        ACC
@@ -585,30 +670,27 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   -------         DO            
   D:0004H         SYMBOL        keyTemp
   -------         ENDDO         
-  C:084DH         LINE#         4
-  C:084DH         LINE#         5
-  C:084DH         LINE#         8
-  C:0851H         LINE#         9
-  C:0851H         LINE#         10
-  C:0857H         LINE#         11
-  C:0858H         LINE#         13
-  C:0858H         LINE#         14
-  C:085CH         LINE#         15
-  C:085CH         LINE#         17
-  C:085CH         LINE#         18
+  C:08E1H         LINE#         4
+  C:08E1H         LINE#         5
+  C:08E1H         LINE#         8
+  C:08E5H         LINE#         9
+  C:08E5H         LINE#         10
+  C:08EBH         LINE#         11
+  C:08ECH         LINE#         13
+  C:08ECH         LINE#         14
+  C:08F0H         LINE#         15
+  C:08F0H         LINE#         17
+  C:08F0H         LINE#         18
   -------         ENDPROC       KEY_SCAN
   -------         PROC          _KEY_READ
-  D:0046H         SYMBOL        keyLongTimes
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 11
-
-
+  D:0047H         SYMBOL        keyLongTimes
   -------         DO            
-  D:0056H         SYMBOL        keyValue
-  D:005AH         SYMBOL        keyState
-  D:005EH         SYMBOL        keyTemp
-  D:0062H         SYMBOL        keyOldValue
-  D:0066H         SYMBOL        keyDelay
-  D:006AH         SYMBOL        keyFlag
+  D:0055H         SYMBOL        keyValue
+  D:0059H         SYMBOL        keyState
+  D:005DH         SYMBOL        keyTemp
+  D:0061H         SYMBOL        keyOldValue
+  D:0065H         SYMBOL        keyDelay
+  D:0069H         SYMBOL        keyFlag
   -------         ENDDO         
   C:000EH         LINE#         21
   C:0016H         LINE#         22
@@ -637,6 +719,9 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   C:00A3H         LINE#         58
   C:00ACH         LINE#         59
   C:00AEH         LINE#         60
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 13
+
+
   C:00AEH         LINE#         61
   C:00B1H         LINE#         63
   C:00B1H         LINE#         64
@@ -659,9 +744,6 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   C:0154H         LINE#         84
   C:015FH         LINE#         85
   C:015FH         LINE#         86
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 12
-
-
   C:015FH         LINE#         87
   C:0161H         LINE#         89
   C:0161H         LINE#         90
@@ -693,36 +775,36 @@ SYMBOL TABLE OF MODULE:  .\Objects\keil_project (?C_STARTUP)
   -------         ENDMOD        KEYREAD
 
   -------         MODULE        ?C?SIDIV
-  C:0314H         PUBLIC        ?C?SIDIV
+  C:042AH         PUBLIC        ?C?SIDIV
   -------         ENDMOD        ?C?SIDIV
 
   -------         MODULE        ?C?SLCMP
-  C:034AH         PUBLIC        ?C?SLCMP
+BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  04/07/2026  19:58:09  PAGE 14
+
+
+  C:0460H         PUBLIC        ?C?SLCMP
   -------         ENDMOD        ?C?SLCMP
 
   -------         MODULE        ?C?ULCMP
-  C:0360H         PUBLIC        ?C?ULCMP
+  C:0476H         PUBLIC        ?C?ULCMP
   -------         ENDMOD        ?C?ULCMP
 
   -------         MODULE        ?C?LSTXDATA
-  C:0371H         PUBLIC        ?C?LSTXDATA
+  C:0487H         PUBLIC        ?C?LSTXDATA
   -------         ENDMOD        ?C?LSTXDATA
 
   -------         MODULE        ?C?LCASE
-  C:037DH         PUBLIC        ?C?LCASE
+  C:0493H         PUBLIC        ?C?LCASE
   -------         ENDMOD        ?C?LCASE
 
   -------         MODULE        ?C?UIDIV
-  C:03B7H         PUBLIC        ?C?UIDIV
+  C:04CDH         PUBLIC        ?C?UIDIV
   -------         ENDMOD        ?C?UIDIV
 
 *** WARNING L15: MULTIPLE CALL TO SEGMENT
     SEGMENT: ?PR?_LEDPWM_APPLYOUTPUTS?LEDPWM
     CALLER1: ?C_C51STARTUP
-BL51 BANKED LINKER/LOCATER V6.22.4.0                                                  03/28/2026  18:12:57  PAGE 13
-
-
     CALLER2: ?PR?TIMER0_ISR?MAIN
 
-Program Size: data=127.0 xdata=4 code=2133
+Program Size: data=126.0 xdata=4 code=2288
 LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

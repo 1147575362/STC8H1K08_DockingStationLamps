@@ -36,3 +36,9 @@ P3.7 -> DOOR_SIG_MCU
 熄灭时按键触发同样的流水灯效
 
 ![image-20260328132621852](C:\Users\11475\AppData\Roaming\Typora\typora-user-images\image-20260328132621852.png)
+
+![image-20260328132702390](C:\Users\11475\AppData\Roaming\Typora\typora-user-images\image-20260328132702390.png)
+
+![image-20260328132827631](C:\Users\11475\AppData\Roaming\Typora\typora-user-images\image-20260328132827631.png)
+
+![image-20260328133059305](C:\Users\11475\AppData\Roaming\Typora\typora-user-images\image-20260328133059305.png)

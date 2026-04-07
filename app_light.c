@@ -8,7 +8,7 @@ extern volatile uint32_t xdata g_SysTick;
 #define LIGHT_FX_WATER    1U
 #define LIGHT_FX_FADEOUT  2U
 
-#define WATER_STEP_MS     200U
+#define WATER_STEP_MS     100U
 #define WATER_FADE_MS     200U
 #define FADEOUT_MS        500U
 #define KEY_POLL_MS       20U
@@ -73,11 +73,11 @@ void App_LightTask(void)
     door_now = (PIN_DOOR_SIG_MCU != 0) ? 1U : 0U;
     if (door_now != s_door_prev) {
         if (door_now == 0U) {
-            /* 关门(高)→开门(低)：物理下降沿，执行流水点亮 */
-            StartWater();
-        } else {
-            /* 开门(低)→关门(高)：物理上升沿，立即渐灭 */
+            /* 引脚变低：按实测接法对应关门 → 渐灭 */
             StartFadeOut();
+        } else {
+            /* 引脚变高：按实测接法对应开门 → 流水点亮 */
+            StartWater();
         }
         s_door_prev = door_now;
     }
