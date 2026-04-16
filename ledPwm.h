@@ -10,6 +10,13 @@
 #define LED_PWM_BRIGHTNESS_MAX   1000U
 
 /*
+ * 输出亮度缩放（百分比）。
+ * - 100：不缩放（默认）
+ * - 50：整体亮度/电流降为原先 50%
+ */
+#define LED_PWM_OUTPUT_SCALE_PCT  50U
+
+/*
  * Timer0 重装初值（16 位模式 1，1T，系统时钟 24MHz）
  * 24MHz / 240 计数 = 100kHz -> 中断周期约 10us
  * PWM 相位 0~999 共 1000 级时：PWM 周期 = 1000*10us = 10ms -> 约 100Hz
