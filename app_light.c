@@ -21,6 +21,12 @@ static uint8_t  s_water_next_idx;
 static uint32_t s_water_next_tick;
 static uint32_t s_fade_end_tick;
 
+static void SyncP35ByLightState(void)
+{
+    /* 需求：灯亮时 P3.5 拉低，灯灭时 P3.5 拉高 */
+    PIN_FAST_CHARGE = (s_light_state == LIGHT_STATE_ON) ? 0 : 1;
+}
+
 static void AllLedOffImmediate(void)
 {
     uint8_t i;
@@ -40,6 +46,7 @@ static void StartWater(void)
     s_water_next_idx = 1U;
     s_water_next_tick = t + WATER_STEP_MS;
     SetLed(0U, LED_PWM_BRIGHTNESS_MAX, WATER_FADE_MS);
+    SyncP35ByLightState();
 }
 
 static void StartFadeOut(void)
@@ -60,6 +67,7 @@ void App_LightInit(void)
     s_door_prev = (PIN_DOOR_SIG_MCU != 0) ? 1U : 0U;
     s_key_last = 0U;
     AllLedOffImmediate();
+    SyncP35ByLightState();
 }
 
 void App_LightTask(void)
@@ -97,6 +105,7 @@ void App_LightTask(void)
     if (s_fx == LIGHT_FX_FADEOUT && now >= s_fade_end_tick) {
         s_fx = LIGHT_FX_IDLE;
         s_light_state = LIGHT_STATE_OFF;
+        SyncP35ByLightState();
     }
 
     if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {

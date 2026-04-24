@@ -23,7 +23,7 @@ sbit PIN_PWM7 = P3 ^ 4;
 sbit PIN_PWM8 = P1 ^ 0;
 sbit PIN_TOUCH_IO     = P3 ^ 6;
 sbit PIN_DOOR_SIG_MCU = P3 ^ 7;
-sbit PIN_POWER_CHECK_AD = P3 ^ 5;
+sbit PIN_FAST_CHARGE = P3 ^ 5;
 
 // ================= 参数定义 =================
 #define LED_COUNT       24         

@@ -37,9 +37,14 @@ void GPIO_Init(void) {
     P3M1 &= ~0x18u;
     P3 &= ~0x18u;
 
-    /* DOOR_SIG_MCU、TOUCH_IO、PIN_POWER_CHECK_AD：高阻输入 P3.5~P3.7 */
-    P3M0 &= ~0xE0u;
-    P3M1 |= 0xE0u;
+    /* P3.5：推挽输出，默认拉高（灯灭状态） */
+    P3M0 |= 0x20u;
+    P3M1 &= ~0x20u;
+    P3 |= 0x20u;
+
+    /* DOOR_SIG_MCU、TOUCH_IO：高阻输入 P3.6~P3.7 */
+    P3M0 &= ~0xC0u;
+    P3M1 |= 0xC0u;
     LedPwm_Init();
 }
 
