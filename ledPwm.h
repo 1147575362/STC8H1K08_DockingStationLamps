@@ -14,7 +14,7 @@
  * - 100：不缩放（默认）
  * - 50：整体亮度/电流降为原先 50%
  */
-#define LED_PWM_OUTPUT_SCALE_PCT  70U
+#define LED_PWM_OUTPUT_SCALE_PCT  100U
 
 /*
  * Timer0 重装初值（16 位模式 1，1T，系统时钟 24MHz）

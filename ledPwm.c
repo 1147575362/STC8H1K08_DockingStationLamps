@@ -124,8 +124,8 @@ void LedPwm_Timer0Isr(void)
 void SetLed(uint8_t index, uint16_t brightness, uint16_t fade_ms)
 {
     uint16_t b;
-    uint16_t scaled;
-    uint16_t tmp;
+    // uint16_t scaled;
+    // uint16_t tmp;
 
     if (index >= LED_PWM_CHANNELS) {
         return;
@@ -137,12 +137,12 @@ void SetLed(uint8_t index, uint16_t brightness, uint16_t fade_ms)
     }
 
     /* 全局输出缩放：保持上层仍使用 0~1000 API，但实际输出按百分比降额 */
-    tmp = (uint16_t)(b * (uint16_t)LED_PWM_OUTPUT_SCALE_PCT); /* 50% 时最大 50000，不会溢出 16 位无符号 */
-    scaled = (uint16_t)((tmp + 50U) / 100U);                  /* 四舍五入到最接近的整数 */
-    if (scaled > (uint16_t)LED_PWM_BRIGHTNESS_MAX) {
-        scaled = (uint16_t)LED_PWM_BRIGHTNESS_MAX;
-    }
-    b = scaled;
+    // tmp = (uint16_t)(b * (uint16_t)LED_PWM_OUTPUT_SCALE_PCT); /* 50% 时最大 50000，不会溢出 16 位无符号 */
+    // scaled = (uint16_t)((tmp + 50U) / 100U);                  /* 四舍五入到最接近的整数 */
+    // if (scaled > (uint16_t)LED_PWM_BRIGHTNESS_MAX) {
+    //     scaled = (uint16_t)LED_PWM_BRIGHTNESS_MAX;
+    // }
+    // b = scaled;
 
     EA = 0;
     target_brightness[index] = b;
