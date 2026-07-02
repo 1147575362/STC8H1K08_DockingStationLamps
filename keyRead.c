@@ -1,8 +1,13 @@
 #include "keyRead.h"
 
+#define TOUCH_KEY_DISABLE 1
+
 
 static uint32_t Key_Scan(void)
 {
+#if TOUCH_KEY_DISABLE
+  return KEY_NULL_VALUE;
+#else
   uint32_t keyTemp;
 
   if (PIN_TOUCH_IO == 1)
@@ -15,6 +20,7 @@ static uint32_t Key_Scan(void)
   }
 
   return keyTemp;
+#endif
 }
 
 //读取独立按键键值
