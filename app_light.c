@@ -120,7 +120,10 @@ void App_LightTask(void)
         if (keyVal != 0U) {
             /* 0xFFFF 为长按未释放占位，避免每 20ms 重复触发 */
             if (keyVal != 0xFFFFU) {
-                if (s_light_state == LIGHT_STATE_ON) {
+                if (s_fx == LIGHT_FX_FADEOUT) {
+                    /* 熄灭过程中按键：与开门信号一致，全灭后重新流水点亮 */
+                    StartWater();
+                } else if (s_light_state == LIGHT_STATE_ON) {
                     StartFadeOut();
                 } else {
                     StartWater();
