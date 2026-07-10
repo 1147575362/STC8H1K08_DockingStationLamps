@@ -10,7 +10,6 @@ extern volatile uint32_t xdata g_SysTick;
 
 #define WATER_STEP_MS     100U
 #define WATER_FADE_MS     200U
-#define FADEOUT_MS        500U
 #define KEY_POLL_MS       20U
 
 static uint8_t  s_light_state;
@@ -19,7 +18,6 @@ static uint8_t  s_door_prev;
 static uint32_t s_key_last;
 static uint8_t  s_water_next_idx;
 static uint32_t s_water_next_tick;
-static uint32_t s_fade_end_tick;
 
 static void SyncP35ByLightState(void)
 {
@@ -51,13 +49,13 @@ static void StartWater(void)
 
 static void StartFadeOut(void)
 {
-    uint8_t i;
+    uint32_t t;
 
-    for (i = 0; i < LED_PWM_CHANNELS; i++) {
-        SetLed(i, 0U, FADEOUT_MS);
-    }
     s_fx = LIGHT_FX_FADEOUT;
-    s_fade_end_tick = g_SysTick + FADEOUT_MS;
+    t = g_SysTick;
+    s_water_next_idx = 1U;
+    s_water_next_tick = t + WATER_STEP_MS;
+    SetLed(0U, 0U, WATER_FADE_MS);
 }
 
 void App_LightInit(void)
@@ -102,10 +100,18 @@ void App_LightTask(void)
         }
     }
 
-    if (s_fx == LIGHT_FX_FADEOUT && now >= s_fade_end_tick) {
-        s_fx = LIGHT_FX_IDLE;
-        s_light_state = LIGHT_STATE_OFF;
-        SyncP35ByLightState();
+    if (s_fx == LIGHT_FX_FADEOUT) {
+        while (s_water_next_idx < LED_PWM_CHANNELS && now >= s_water_next_tick) {
+            SetLed(s_water_next_idx, 0U, WATER_FADE_MS);
+            s_water_next_idx++;
+            s_water_next_tick += (s_water_next_idx >= LED_PWM_CHANNELS) ? WATER_FADE_MS : WATER_STEP_MS;
+            now = g_SysTick;
+        }
+        if (s_water_next_idx >= LED_PWM_CHANNELS && now >= s_water_next_tick) {
+            s_fx = LIGHT_FX_IDLE;
+            s_light_state = LIGHT_STATE_OFF;
+            SyncP35ByLightState();
+        }
     }
 
     if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
