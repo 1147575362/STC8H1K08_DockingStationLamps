@@ -11,6 +11,8 @@ extern volatile uint32_t xdata g_SysTick;
 #define WATER_STEP_MS     100U
 #define WATER_FADE_MS     200U
 #define KEY_POLL_MS       20U
+#define KEY_LONG_OFF_MS   3000U
+#define KEY_LONG_OFF_CNT  (KEY_LONG_OFF_MS / KEY_POLL_MS)
 
 static uint8_t  s_light_state;
 static uint8_t  s_fx;
@@ -116,16 +118,22 @@ void App_LightTask(void)
 
     if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
         s_key_last = now;
-        keyVal = Key_Read(10U);
+        keyVal = Key_Read(KEY_LONG_OFF_CNT);
         if (keyVal != 0U) {
-            /* 0xFFFF 为长按未释放占位，避免每 20ms 重复触发 */
-            if (keyVal != 0xFFFFU) {
+            /* KEY_HOLDING_VALUE：按住未达 3s，忽略避免重复触发 */
+            if (keyVal != KEY_HOLDING_VALUE) {
                 if (s_fx == LIGHT_FX_FADEOUT) {
-                    /* 熄灭过程中按键：与开门信号一致，全灭后重新流水点亮 */
-                    StartWater();
+                    /* 熄灭过程中短按：与开门信号一致，全灭后重新流水点亮 */
+                    if (keyVal == KEY_BTN1_VALUE) {
+                        StartWater();
+                    }
                 } else if (s_light_state == LIGHT_STATE_ON) {
-                    StartFadeOut();
-                } else {
+                    /* 灯亮：仅 KEY_BTN1_LONG_HOLD(0x2001) 触发关灯 */
+                    if (keyVal == KEY_BTN1_LONG_HOLD) {
+                        StartFadeOut();
+                    }
+                } else if (keyVal == KEY_BTN1_VALUE) {
+                    /* 灯灭：短按开灯 */
                     StartWater();
                 }
             }

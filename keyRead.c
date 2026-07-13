@@ -75,19 +75,15 @@ uint32_t Key_Read(uint32_t keyLongTimes)
     else
     {
       keyDelay++;
-      if (keyDelay >= 100) //长按键如果有 KEY_LONG_TIME
+      if (keyDelay >= keyLongTimes)
       {
-        keyFlag = 1; //置长按键标志
-      }
-      //if((keyFlag == 1) && (keyDelay >= KEY_LONG_ENABLE_TIME))	//每隔 KEY_LONG_ENABLE_TIME 发送一次长按键键值
-      if ((keyFlag == 1) && (keyDelay >= keyLongTimes))
-      {
+        keyFlag = 1;
         keyDelay = 0;
-        keyValue =  0x1000 + keyTemp; //组合成长按键连续值
+        keyValue = 0x1000 + keyTemp;
       }
       else
-      {                    //zhangwen modify 2011.10.12 修改0->0xFFFF
-        keyValue = 0xFFFF; //表征按键仍长按, 未释放
+      {
+        keyValue = 0xFFFF;
       }
     }
     break;
