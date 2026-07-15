@@ -66,8 +66,14 @@ void App_LightInit(void)
     s_fx = LIGHT_FX_IDLE;
     s_door_prev = (PIN_DOOR_SIG_MCU != 0) ? 1U : 0U;
     s_key_last = 0U;
-    AllLedOffImmediate();
-    SyncP35ByLightState();
+
+    if (s_door_prev == 1U) {
+        /* 上电时尾门信号已触发，直接流水点亮 */
+        StartWater();
+    } else {
+        AllLedOffImmediate();
+        SyncP35ByLightState();
+    }
 }
 
 void App_LightTask(void)
@@ -108,7 +114,8 @@ void App_LightTask(void)
         SyncP35ByLightState();
     }
 
-    if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
+    /* 尾门信号触发（高电平）时屏蔽按键，未触发时使能按键 */
+    if (door_now == 0U && (uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
         s_key_last = now;
         keyVal = Key_Read(10U);
         if (keyVal != 0U) {

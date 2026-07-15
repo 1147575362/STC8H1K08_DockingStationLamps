@@ -1,6 +1,6 @@
 #include "keyRead.h"
 
-#define TOUCH_KEY_DISABLE 1
+#define TOUCH_KEY_DISABLE 0
 
 
 static uint32_t Key_Scan(void)
