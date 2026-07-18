@@ -115,7 +115,9 @@ void App_LightTask(void)
     }
 
     /* 尾门信号触发（高电平）时屏蔽按键，未触发时使能按键 */
-    if (door_now == 0U && (uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
+    // if (door_now == 0U && (uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
+    /* 量产软件无需屏蔽按键 */
+    if ((uint32_t)(now - s_key_last) >= KEY_POLL_MS) {
         s_key_last = now;
         keyVal = Key_Read(10U);
         if (keyVal != 0U) {
