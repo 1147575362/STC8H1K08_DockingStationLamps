@@ -1,6 +1,8 @@
 #include "keyRead.h"
 
 #define TOUCH_KEY_DISABLE 0
+/* 连续稳定采样次数；配合 app_light 中 KEY_POLL_MS(20ms)，5 次约 100ms */
+#define KEY_DEBOUNCE_CNT  4U
 
 
 static uint32_t Key_Scan(void)
@@ -31,8 +33,9 @@ uint32_t Key_Read(uint32_t keyLongTimes)
   static uint32_t keyTemp = 0;     //中间量
   static uint32_t keyOldValue = 0; //上一次键值
 
-  static uint32_t keyDelay = 0; //长按键延时参数
-  static uint32_t keyFlag = 0;  //长按键标志位
+  static uint32_t keyDelay = 0;     //长按键延时参数
+  static uint32_t keyFlag = 0;      //长按键标志位
+  static uint16_t debounceCnt = 0;  //消抖连续稳定计数
 
   keyTemp = Key_Scan(); //读取键值
 
@@ -46,31 +49,35 @@ uint32_t Key_Read(uint32_t keyLongTimes)
     else
     {
       keyOldValue = keyTemp; //保存此次键值
-      keyState = 1;          //跳转到消抖
+      debounceCnt = 1U;
+      keyState = 1;          //跳转到按下消抖
     }
     break;
 
   case 1:
-    keyState = 2; //跳转到读取第二此键值
-    break;
-
-  case 2:
-    if (keyTemp == keyOldValue) //如果两次键值相等
+    if (keyTemp == keyOldValue)
     {
-      keyState = 3; //跳转到检测按键释放状态
+      debounceCnt++;
+      if (debounceCnt >= KEY_DEBOUNCE_CNT)
+      {
+        keyState = 3; //跳转到检测按键释放状态
+        keyDelay = 0;
+        debounceCnt = 0;
+      }
     }
     else
     {
       keyValue = 0; //错误键值
       keyState = 0; //跳转到重新检测按键是否按下
+      debounceCnt = 0;
     }
     break;
 
   case 3:
     if (keyTemp == 0) //如果按键释放
     {
-      keyState = 4; //跳转到消抖释放按键
-      keyDelay = 0;
+      keyState = 4; //跳转到释放消抖
+      debounceCnt = 1U;
     }
     else
     {
@@ -93,33 +100,34 @@ uint32_t Key_Read(uint32_t keyLongTimes)
     break;
 
   case 4:
-    keyState = 5; //消抖
-    break;
-
-  case 5:
     if (keyTemp == 0)
     {
-      if (keyFlag == 0)
+      debounceCnt++;
+      if (debounceCnt >= KEY_DEBOUNCE_CNT)
       {
-        keyValue = keyOldValue; //保存键值
+        if (keyFlag == 0)
+        {
+          keyValue = keyOldValue; //保存键值
+        }
+        else
+        {
+          keyFlag = 0;
+          keyValue = 0x8000 + keyOldValue; //组合成长按键释放值
+        }
+        keyState = 0;
+        debounceCnt = 0;
       }
-      else
-      {
-        keyFlag = 0;
-        //keyValue = 0;			//zhangwen modify 2012.05.28  修改0->0xAAAA
-        //keyValue = 0xAAAA;	//表征长按键被释放
-        keyValue = 0x8000 + keyOldValue; //组合成长按键释放值
-      }
-      keyState = 0;
     }
     else
     {
       keyState = 3;
+      debounceCnt = 0;
     }
     break;
 
   default:
     keyState = 0;
+    debounceCnt = 0;
     break;
   }
   return keyValue; //返回键值
